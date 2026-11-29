@@ -46,8 +46,11 @@ export const INTEGRAIS = {
   },
 };
 
-/** Regra de Simpson (n par = 200), usada para conferir o resultado exato. */
-export function simpson(f, a, b, n = 200) {
+/** Subdivisões de Simpson: 200, ou mais em intervalos longos (no máximo 0,025 por fatia). Igual ao math.js. */
+export const subdivisoes = (a, b) => Math.max(200, 2 * Math.ceil(Math.abs(b - a) * 20));
+
+/** Regra de Simpson (n par), usada só para conferir o resultado exato. */
+export function simpson(f, a, b, n = subdivisoes(a, b)) {
   const h = (b - a) / n;
   let s = f(a) + f(b);
   for (let i = 1; i < n; i += 1) {

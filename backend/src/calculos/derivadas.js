@@ -39,6 +39,7 @@ export const DERIVADAS = {
     df: (x) => (x * x + 4 * x - 1) / (x + 2) ** 2,
     fTexto: "f(x) = (x² + 1) / (x + 2)",
     dfTexto: "f′(x) = (x² + 4x − 1) / (x + 2)²",
+    polo: -2,
     proibido: (x) => (x === -2 ? "x = −2 zera o denominador: a função não existe aí." : null),
   },
   cadeia: {
@@ -58,7 +59,9 @@ export function calcularDerivada(regra, x0) {
 
   const y0 = d.f(x0);
   const inclinacao = d.df(x0);
-  const numerica = (d.f(x0 + H) - d.f(x0 - H)) / (2 * H);
+  // perto de um polo o passo encolhe, senão a conta "pula" a divisão por zero (igual ao math.js)
+  const h = d.polo === undefined ? H : Math.min(H, Math.abs(x0 - d.polo) / 1000);
+  const numerica = (d.f(x0 + h) - d.f(x0 - h)) / (2 * h);
   const b = y0 - inclinacao * x0;
 
   return {

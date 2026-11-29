@@ -60,13 +60,18 @@ export function tabelaFuncao(kind, x, passo = 1) {
 }
 
 // ───────── Limites (3 casos)
+// Textos com sinal certo: a = −3 vira "x + 3" (e não "x − −3").
+const xMenos = (a) => (a === 0 ? "x" : a < 0 ? `x + ${formatNumber(-a)}` : `x − ${formatNumber(a)}`);
+const xMais = (a) => (a === 0 ? "x" : a < 0 ? `x − ${formatNumber(-a)}` : `x + ${formatNumber(a)}`);
+const entreParenteses = (a) => (a < 0 ? `(${formatNumber(a)})` : formatNumber(a));
 const APROX = [0.1, 0.01, 0.001];
 export const LIMITES = {
   removivel: {
     nome: "Removível",
-    formula: (a) => `lim x→${formatNumber(a)} (x² − ${formatNumber(a * a)}) / (x − ${formatNumber(a)})`,
+    formula: (a) => `lim x→${formatNumber(a + 0)} (x² − ${formatNumber(a * a)}) / (${xMenos(a + 0)})`,
     pedeA: true,
     calcular(a) {
+      a += 0; // −0 vira 0
       const f = (x) => (x * x - a * a) / (x - a);
       return {
         existe: true, valor: 2 * a,
@@ -74,8 +79,8 @@ export const LIMITES = {
         direita: APROX.map((h) => ({ x: a + h, y: f(a + h) })),
         passos: [
           `Em x = ${formatNumber(a)} a fração vira 0/0: indeterminada.`,
-          `Fatore: x² − ${formatNumber(a * a)} = (x − ${formatNumber(a)})(x + ${formatNumber(a)}).`,
-          `Simplifique (x − ${formatNumber(a)}) e substitua: ${formatNumber(a)} + ${formatNumber(a)} = ${formatNumber(2 * a)}.`,
+          `Fatore: x² − ${formatNumber(a * a)} = (${xMenos(a)})(${xMais(a)}).`,
+          `Simplifique (${xMenos(a)}) e substitua: ${formatNumber(a)} + ${entreParenteses(a)} = ${formatNumber(2 * a)}.`,
         ],
       };
     },
@@ -126,17 +131,23 @@ export const DERIVADAS = {
   produto: { nome: "Produto", regra: "(f·g)′ = f′g + fg′", f: (x) => x * x * (x + 3), df: (x) => 2 * x * (x + 3) + x * x, fTexto: "f(x) = x²(x + 3)", dfTexto: "f′(x) = 2x(x + 3) + x²" },
   quociente: {
     nome: "Quociente", regra: "(f/g)′ = (f′g − fg′) / g²", f: (x) => (x * x + 1) / (x + 2), df: (x) => (x * x + 4 * x - 1) / (x + 2) ** 2,
-    fTexto: "f(x) = (x² + 1) / (x + 2)", dfTexto: "f′(x) = (x² + 4x − 1) / (x + 2)²", proibido: (x) => (x === -2 ? "x = −2 zera o denominador: a função não existe aí." : null),
+    fTexto: "f(x) = (x² + 1) / (x + 2)", dfTexto: "f′(x) = (x² + 4x − 1) / (x + 2)²", polo: -2, proibido: (x) => (x === -2 ? "x = −2 zera o denominador: a função não existe aí." : null),
   },
   cadeia: { nome: "Cadeia", regra: "(f∘g)′ = f′(g(x))·g′(x)", f: (x) => 100 * (1 - Math.exp(-0.12 * x)), df: (x) => 12 * Math.exp(-0.12 * x), fTexto: "f(x) = 100(1 − e^(−0,12x))", dfTexto: "f′(x) = 12e^(−0,12x)" },
 };
+
+/** Passo da diferença central: 0,0001, ou menor perto de um polo (senão a conta "pula" a divisão por zero). */
+export function passoDerivada(d, x0) {
+  const h = 1e-4;
+  return d.polo === undefined ? h : Math.min(h, Math.abs(x0 - d.polo) / 1000);
+}
 
 /** Derivada em x0: valor exato pela regra, conferência numérica e reta tangente. */
 export function calcularDerivada(regra, x0) {
   const d = DERIVADAS[regra];
   const erro = d.proibido?.(x0);
   if (erro) return { ok: false, erro };
-  const y0 = d.f(x0), inclinacao = d.df(x0), h = 1e-4;
+  const y0 = d.f(x0), inclinacao = d.df(x0), h = passoDerivada(d, x0);
   const numerica = (d.f(x0 + h) - d.f(x0 - h)) / (2 * h);
   return { ok: true, y0, inclinacao, numerica, tangente: (x) => y0 + inclinacao * (x - x0) };
 }
@@ -151,8 +162,11 @@ export const INTEGRAIS = {
   definida: { nome: "Definida", integral: "∫ (50 + 20·sen(πx/7)) dx", primitiva: "50x − (140/π)·cos(πx/7) + C", f: (x) => 50 + 20 * Math.sin((Math.PI * x) / 7), F: (x) => 50 * x - (140 / Math.PI) * Math.cos((Math.PI * x) / 7), regra: "Integre a constante e o seno separadamente; o cosseno troca o sinal.", a: 0, b: 7 },
 };
 
+/** Subdivisões de Simpson: 200, ou mais em intervalos longos (no máximo 0,025 por fatia). */
+export const subdivisoes = (a, b) => Math.max(200, 2 * Math.ceil(Math.abs(b - a) * 20));
+
 /** Regra de Simpson (n par), usada só para conferir o resultado exato. */
-export function simpson(f, a, b, n = 200) {
+export function simpson(f, a, b, n = subdivisoes(a, b)) {
   const h = (b - a) / n;
   let s = f(a) + f(b);
   for (let i = 1; i < n; i += 1) s += f(a + i * h) * (i % 2 ? 4 : 2);

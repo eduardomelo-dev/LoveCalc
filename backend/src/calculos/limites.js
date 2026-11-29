@@ -1,6 +1,11 @@
 // Limites (3 casos). Mesmas contas e passos de frontend/js/math.js (LIMITES).
 import { arredondar, formatNumber } from "./numeros.js";
 
+// Textos com sinal certo: a = −3 vira "x + 3" (e não "x − −3").
+const xMenos = (a) => (a === 0 ? "x" : a < 0 ? `x + ${formatNumber(-a)}` : `x − ${formatNumber(a)}`);
+const xMais = (a) => (a === 0 ? "x" : a < 0 ? `x − ${formatNumber(-a)}` : `x + ${formatNumber(a)}`);
+const entreParenteses = (a) => (a < 0 ? `(${formatNumber(a)})` : formatNumber(a));
+
 // Distâncias usadas para chegar perto do ponto.
 const APROX = [0.1, 0.01, 0.001];
 
@@ -10,8 +15,9 @@ const ponto = (f, x) => ({ x: arredondar(x), y: arredondar(f(x)) });
 export const LIMITES = {
   removivel: {
     pedeA: true,
-    formula: (a) => `lim x→${formatNumber(a)} (x² − ${formatNumber(a * a)}) / (x − ${formatNumber(a)})`,
+    formula: (a) => `lim x→${formatNumber(a + 0)} (x² − ${formatNumber(a * a)}) / (${xMenos(a + 0)})`,
     calcular(a) {
+      a += 0; // −0 vira 0
       const f = (x) => (x * x - a * a) / (x - a);
       return {
         existe: true,
@@ -20,8 +26,8 @@ export const LIMITES = {
         direita: APROX.map((h) => ponto(f, a + h)),
         passos: [
           `Em x = ${formatNumber(a)} a fração vira 0/0: indeterminada.`,
-          `Fatore: x² − ${formatNumber(a * a)} = (x − ${formatNumber(a)})(x + ${formatNumber(a)}).`,
-          `Simplifique (x − ${formatNumber(a)}) e substitua: ${formatNumber(a)} + ${formatNumber(a)} = ${formatNumber(2 * a)}.`,
+          `Fatore: x² − ${formatNumber(a * a)} = (${xMenos(a)})(${xMais(a)}).`,
+          `Simplifique (${xMenos(a)}) e substitua: ${formatNumber(a)} + ${entreParenteses(a)} = ${formatNumber(2 * a)}.`,
         ],
       };
     },

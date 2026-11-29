@@ -148,7 +148,7 @@ Resposta:
 ```json
 { "valor": 439.1268, "numerica": 439.1268, "Fa": -44.5634, "Fb": 394.5634 }
 ```
-`valor` = F(b) − F(a); `numerica` é a conferência pela regra de Simpson com n = 200. Se a = b, o valor é 0.
+`valor` = F(b) − F(a); `numerica` é a conferência pela regra de Simpson com n = 200 (ou mais em intervalos longos: no máximo 0,025 por fatia). Se a = b, o valor é 0.
 
 ## Como o front-end vai trocar para a API
 
