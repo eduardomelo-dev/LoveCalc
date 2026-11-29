@@ -108,6 +108,15 @@ describe("tipos de função que a professora pode pedir", () => {
       igual(a.f(x), y, t, 1e-12);
     });
   }
+  test("funções grandes e em outras formas são reconhecidas pelo tipo", () => {
+    const casos = [
+      ["40 + 3x", "afim"], ["−0,04(x − 50)² + 100", "quadratica"], ["3(x − 2)² + 5", "quadratica"], ["(2x + 1)(x − 3)", "quadratica"],
+      ["100 − 2|x − 50|", "modular"], ["2|x − 3| + 1", "modular"], ["|x² − 4|", "modular"], ["100(1 − e^(−0,12x))", "exponencial"],
+      ["5·2^(x − 1) + 3", "exponencial"], ["0,5^x", "exponencial"], ["x^5 − 3x^4 + 2x^2 − 7", "polinomial"], ["7", "constante"],
+    ];
+    for (const [t, tipo] of casos) assert.deepEqual(L.classificar(ler(t)).tipos, [tipo], t);
+    assert.deepEqual(L.classificar(ler("e^x·sen(x)")).tipos, ["exponencial", "trigonometrica"]);
+  });
   test("vértice da parábola x² − 5x + 6", () => {
     const c = L.classificar(ler("x² − 5x + 6"));
     igual(c.marcas[0].x, 2.5, "xv"); igual(c.marcas[0].y, -0.25, "yv");

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#140810" />
   <title>Doce Amor · Calculadora de CDI</title>
   <link rel="icon" href="assets/marca/simbolo.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <div class="app">
@@ -44,6 +44,7 @@
       </section>
 
       <section class="visor peca" aria-live="polite" aria-atomic="true">
+        <p id="visor-tipo" class="visor-tipo"></p>
         <p id="visor-expressao" class="visor-expressao mat"></p>
         <p class="visor-resultado"><span id="visor-igual" class="igual">=</span> <output id="visor-valor" for="form-valores"></output></p>
         <p class="visor-fala"><span id="visor-nota" class="visor-nota"></span></p>
@@ -70,6 +71,6 @@
     </main>
   </div>
   <script src="vendor/mathjs/math.js"></script>
-  <script type="module" src="js/app.js?v=11"></script>
+  <script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>

@@ -193,7 +193,7 @@ export function criarLivre(math) {
       tipos.push(["irracional", "Irracional (com raiz)", "a raiz quadrada só existe para valores ≥ 0"]);
     if (!tipos.length) return { tipo: "outra", nome: "Outra", explicacao: "Função lida e calculada ponto a ponto." };
     if (tipos.length === 1) return { tipo: tipos[0][0], nome: tipos[0][1], explicacao: `Função ${tipos[0][1].toLowerCase()}: ${tipos[0][2]}.` };
-    return { tipo: "composta", nome: `Composta (${tipos.map((t) => t[1].toLowerCase()).join(" + ")})`, explicacao: `Mistura ${tipos.map((t) => t[1].toLowerCase()).join(" e ")}: ${tipos[0][2]}.` };
+    return { tipo: "composta", tipos: tipos.map((t) => t[0]), nome: `Composta (${tipos.map((t) => t[1].toLowerCase()).join(" + ")})`, explicacao: `Mistura ${tipos.map((t) => t[1].toLowerCase()).join(" e ")}: ${tipos[0][2]}.` };
   }
 
   // ───────── derivada: regra principal e regras usadas
@@ -485,7 +485,10 @@ export function criarLivre(math) {
     return { ...base, ok: true, existe: false, valor: null, caso: "Não existe", L1: esq.tipo === "valor" ? esq.valor : null, L2: dir.tipo === "valor" ? dir.valor : null, passos: [`Pela esquerda: ${desc(esq)}.`, `Pela direita: ${desc(dir)}.`, "Os lados não chegam ao mesmo número real: o limite não existe."] };
   }
 
-  return { analisar, classificar, derivar, primitiva, integrar, limite, bonito, normalizar };
+  /** Tipo + lista `tipos` (uma ou mais categorias; a composta traz as partes, ex.: ["exponencial", "trigonometrica"]). */
+  const classificarComTipos = (analise) => { const c = classificar(analise); return { ...c, tipos: c.tipos ?? [c.tipo] }; };
+
+  return { analisar, classificar: classificarComTipos, derivar, primitiva, integrar, limite, bonito, normalizar };
 }
 
 function fmt(v) {

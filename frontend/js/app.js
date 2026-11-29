@@ -212,11 +212,40 @@ const TELAS_LIVRES = {
   },
 };
 // cada aba ganha a opção "Função livre" no fim da lista
+// o que cada aba faz com a função digitada
+const DESCRICOES_LIVRES = {
+  funcoes: "Digite uma função de x e um valor: a calculadora diz o tipo da função e calcula f(x).",
+  limites: "Digite uma função e o valor de a: a calculadora diz o tipo, o caso e o limite.",
+  derivadas: "Digite uma função e o ponto x₀: a calculadora diz o tipo, a regra e a derivada.",
+  integrais: "Digite uma função e os limites a e b: a calculadora diz o tipo, a regra e a integral.",
+};
+// os tipos que a calculadora reconhece; o identificado acende e um clique preenche um exemplo do tipo
+const TIPOS = [
+  ["constante", "Constante", "f(x) = c", "7"],
+  ["afim", "Afim", "ax + b", "40 + 3x"],
+  ["quadratica", "Quadrática", "ax² + bx + c", "−0,04(x − 50)² + 100"],
+  ["modular", "Modular", "|…|", "100 − 2|x − 50|"],
+  ["exponencial", "Exponencial", "a·bˣ, eˣ", "100(1 − e^(−0,12x))"],
+  ["polinomial", "Polinomial", "grau ≥ 3", "x³ − 3x"],
+  ["racional", "Racional", "p(x)/q(x)", "(x² − 9)/(x − 3)"],
+  ["logaritmica", "Logarítmica", "ln x, log x", "ln(x)"],
+  ["trigonometrica", "Trigonométrica", "sen, cos, tg", "sen(x)/x"],
+  ["irracional", "Com raiz", "√…", "√(x − 1)"],
+];
+/** Linha de destaque do visor: o tipo identificado, mais a regra (derivada, integral) ou o caso (limite). */
+function linhaTipo(aba, v, conta) {
+  const tipo = `Tipo: ${LIVRE.classificar(v.fx).nome}`;
+  if (aba === "derivadas" && conta.ok) return `${tipo}  ·  Regra: ${conta.regra.nome}`;
+  if (aba === "integrais") return `${tipo}  ·  ${conta.primitiva ? `Regra: ${conta.primitiva.regras[0].split(":")[0]}` : "sem primitiva por regra simples"}`;
+  if (aba === "limites" && conta.caso) return `${tipo}  ·  Caso: ${conta.caso}`;
+  return tipo;
+}
+// com o math.js carregado, cada aba vira só "digite a função": as funções prontas ficam de reserva
 if (LIVRE) for (const [aba, M] of Object.entries(MODULOS)) {
-  const { campos, calcular } = M;
-  M.opcoes = [{ id: "livre", nome: "Função livre", sub: "digite a sua f(x)" }, ...M.opcoes];
-  M.campos = (id) => (id === "livre" ? CAMPOS_LIVRES[aba] : campos(id));
-  M.calcular = (id, v, conta) => (id === "livre" ? TELAS_LIVRES[aba](v, conta) : calcular(id, v, conta));
+  M.opcoes = [{ id: "livre", nome: "Função livre", sub: "digite a sua f(x)" }];
+  M.descricao = DESCRICOES_LIVRES[aba];
+  M.campos = () => CAMPOS_LIVRES[aba];
+  M.calcular = (id, v, conta) => ({ ...TELAS_LIVRES[aba](v, conta), tipo: linhaTipo(aba, v, conta), tipos: LIVRE.classificar(v.fx).tipos });
 }
 
 // ───────── contas: no servidor (api.js) quando ele está no ar; senão aqui mesmo, com math.js
@@ -289,6 +318,13 @@ function montarAba() {
   $("#legenda-opcoes").textContent = M.legenda;
   mostrarDica();
   const lista = $("#lista-opcoes");
+  if (LIVRE) {
+    $("#legenda-opcoes").textContent = "Tipos de função (o da sua f(x) acende)";
+    lista.setAttribute("role", "group");
+    lista.innerHTML = TIPOS.map(([id, nome, forma, ex]) => `<button type="button" class="tipo" data-tipo="${id}" data-exemplo="${ex}" title="Exemplo: ${ex}">${nome}<small class="mat">${forma}</small></button>`).join("");
+    montarCampos();
+    return;
+  }
   lista.setAttribute("role", "radiogroup");
   lista.innerHTML = M.opcoes.map((o) => `<button type="button" class="opcao" role="radio" aria-checked="${o.id === op}" tabindex="${o.id === op ? 0 : -1}" data-opcao="${o.id}">${o.nome}<small>${o.sub}</small></button>`).join("");
   montarCampos();
@@ -324,6 +360,7 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
   if (!valido) {
     visor.classList.add("com-erro");
     $("#visor-expressao").textContent = "Aguardando um valor válido";
+    $("#visor-tipo").textContent = "";
     pararContagem(); $("#visor-valor").textContent = "—"; $("#visor-valor").classList.remove("texto");
     $("#visor-nota").textContent = "Corrija o campo destacado para calcular.";
     $("#passos").innerHTML = "<li>Corrija o campo destacado para calcular.</li>";
@@ -339,6 +376,8 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
   if (arrastando && anterior?.grafico && R.grafico) R.grafico = { ...R.grafico, range: anterior.grafico.range };
   ultimo = R; ultimaAba = estado.aba;
   visor.classList.toggle("com-erro", Boolean(R.erro));
+  trocarTexto($("#visor-tipo"), R.tipo ?? "");
+  document.querySelectorAll("#lista-opcoes .tipo").forEach((b) => b.classList.toggle("ativo", (R.tipos ?? []).includes(b.dataset.tipo)));
   trocarTexto($("#visor-expressao"), R.expressao);
   mostrarValor(R, anterior, arrastando);
   trocarTexto($("#visor-nota"), R.erro ?? R.nota);
@@ -525,7 +564,13 @@ $("#lista-opcoes").addEventListener("click", (e) => {
   // escolheu "Função livre": o cursor já vai para o campo f(x)
   if (b.dataset.opcao === "livre") $("#campo-fx")?.select(); else $(`[data-opcao="${b.dataset.opcao}"]`).focus();
 });
+$("#lista-opcoes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-exemplo]"); if (!b) return;
+  const campo = $("#campo-fx"); campo.value = b.dataset.exemplo;
+  calcular({ piscar: true }); campo.focus();
+});
 $("#lista-opcoes").addEventListener("keydown", (e) => {
+  if (LIVRE) return; // exemplos são botões comuns: Tab e Enter bastam
   const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return;
   e.preventDefault();
   const ops = MODULOS[estado.aba].opcoes, i = ops.findIndex((o) => o.id === opcaoAtual()), nova = ops[(i + d + ops.length) % ops.length].id;

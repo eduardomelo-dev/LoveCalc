@@ -40,8 +40,11 @@ cd backend && npm test       # 66 testes: rotas, erros, paridade com o front e c
 
 ## Função livre
 
-A primeira opção de cada aba é **Função livre**: a professora digita a própria f(x) como escreve na lousa
-(`x² − 3x + 2`, `2sen(3x)`, `e^(2x)`, `ln|x|`, `√(x + 1)`, `|x − 2|`, vírgula decimal) e a calculadora:
+Não há funções prontas para escolher: em cada aba a professora **digita a própria f(x)** como escreve na lousa
+(`x² − 3x + 2`, `−0,04(x − 50)² + 100`, `2sen(3x)`, `e^(2x)`, `ln|x|`, `√(x + 1)`, `|x − 2|`, vírgula decimal).
+O visor mostra em destaque o **tipo** identificado e a resposta, e o painel "Tipos de função" acende o tipo
+(constante, afim, quadrática, modular, exponencial, polinomial, racional, logarítmica, trigonométrica, com raiz;
+um clique num tipo preenche um exemplo dele). A calculadora:
 
 - **identifica o tipo** (afim, quadrática com vértice, polinomial, exponencial, logarítmica, trigonométrica,
   racional, irracional, modular ou composta);
@@ -55,8 +58,8 @@ A primeira opção de cada aba é **Função livre**: a professora digita a pró
 A leitura e a derivada usam o [math.js](https://mathjs.org) 15.2.0, copiado em `frontend/vendor/mathjs/` para
 funcionar sem internet. As contas da função livre ficam no navegador.
 
-Dá para abrir direto numa aba e opção pelo endereço: `http://localhost:4173/#integrais/livre`,
-`#derivadas/produto`, `#limites/removivel`.
+Dá para abrir direto numa aba pelo endereço: `http://localhost:4173/#integrais`, `#derivadas`, `#limites`.
+As funções prontas antigas (`math.js`) continuam no código e na API como reserva, caso o math.js não carregue.
 
 ## Módulos
 

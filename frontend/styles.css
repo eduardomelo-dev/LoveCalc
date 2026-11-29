@@ -145,6 +145,18 @@ h1, h2 { margin: 0; text-wrap: balance; }
   grid-area: visor; padding: 18px 26px 20px; background: var(--visor); border-color: var(--visor); color: var(--visor-tinta);
   min-width: 0;
 }
+.visor-tipo { margin: 0 0 6px; font: 700 1.15rem var(--sans); color: var(--visor-acento); letter-spacing: 0.01em; }
+.visor-tipo:empty { display: none; }
+.lista-opcoes:has(.tipo) { grid-template-columns: 1fr 1fr; gap: 5px; }
+.tipo {
+  position: relative; display: grid; gap: 0; padding: 4px 10px; text-align: left; cursor: pointer; line-height: 1.25;
+  border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie);
+  font: 600 0.95rem var(--sans); color: var(--tinta); transition: border-color var(--rapido), background-color var(--rapido);
+}
+.tipo small { font-size: 0.85rem; font-weight: 400; color: var(--tinta-2); }
+.tipo:hover { border-color: var(--acento); }
+.tipo.ativo { background: var(--acento-suave); border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.tipo.ativo::after { content: ""; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--acento); }
 .visor-expressao { margin: 0; font-size: 1.6rem; color: var(--visor-tinta-2); overflow-wrap: anywhere; }
 .visor-resultado { margin: 4px 0 0; display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .visor-resultado .igual { font: 400 2.4rem var(--mat); color: var(--visor-acento); }
