@@ -148,6 +148,15 @@ h1, h2 { margin: 0; text-wrap: balance; }
 .visor-tipo { margin: 0 0 6px; font: 700 1.15rem var(--sans); color: var(--visor-acento); letter-spacing: 0.01em; }
 .visor-tipo:empty { display: none; }
 .lista-opcoes:has(.tipo) { grid-template-columns: 1fr 1fr; gap: 5px; }
+.lista-opcoes:has(.exemplo) { grid-template-columns: 1fr; gap: 5px; }
+.exemplo {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 12px; text-align: left; cursor: pointer;
+  border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); color: var(--tinta);
+  transition: border-color var(--rapido), background-color var(--rapido);
+}
+.exemplo .mat { font-size: 1.02rem; }
+.exemplo small { font: 400 0.85rem var(--sans); color: var(--tinta-2); text-align: right; }
+.exemplo:hover { border-color: var(--acento); background: var(--acento-suave); }
 .tipo {
   position: relative; display: grid; gap: 0; padding: 4px 10px; text-align: left; cursor: pointer; line-height: 1.25;
   border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie);

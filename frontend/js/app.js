@@ -221,6 +221,12 @@ const DESCRICOES_LIVRES = {
   derivadas: "Digite uma função e o ponto x₀: a calculadora diz o tipo, a regra e a derivada.",
   integrais: "Digite uma função e os limites a e b: a calculadora diz o tipo, a regra e a integral.",
 };
+// exemplos clássicos de cada assunto (um clique enche o campo f(x)); o texto diz o que o exemplo mostra
+const EXEMPLOS = {
+  limites: [["sen(x)/x", "removível, a = 0"], ["(x² − 9)/(x − 3)", "fatorar, a = 3"], ["|x|/x", "laterais diferentes"], ["1/x²", "vai a +∞"], ["(1 − cos(x))/x²", "limite notável"], ["(e^x − 1)/x", "limite notável"]],
+  derivadas: [["3x² − 5x + 2", "potência e soma"], ["x²·sen(x)", "regra do produto"], ["sen(x)/x", "regra do quociente"], ["e^(3x)", "regra da cadeia"], ["ln(x² + 1)", "cadeia com ln"], ["2|x − 3| − 4", "bico: sem derivada em 3"]],
+  integrais: [["3x² − 2x + 1", "potência"], ["sen(x)", "trigonométrica"], ["e^(2x)", "exponencial"], ["1/x", "dá ln|x|"], ["e^(−x²)", "sem primitiva simples"], ["2|x − 3| − 4", "área com sinal"]],
+};
 // os tipos que a calculadora reconhece; o identificado acende e um clique preenche um exemplo do tipo
 const TIPOS = [
   ["constante", "Constante", "f(x) = c", "7"],
@@ -321,9 +327,16 @@ function montarAba() {
   mostrarDica();
   const lista = $("#lista-opcoes");
   if (LIVRE) {
-    $("#legenda-opcoes").textContent = "Tipos de função (o da sua f(x) acende)";
     lista.setAttribute("role", "group");
-    lista.innerHTML = TIPOS.map(([id, nome, forma, ex]) => `<button type="button" class="tipo" data-tipo="${id}" data-exemplo="${ex}" title="Exemplo: ${ex}">${nome}<small class="mat">${forma}</small></button>`).join("");
+    // classificar o tipo é conteúdo de Funções; nas outras abas o que importa é a regra ou o caso (no visor),
+    // então o espaço vira um roteiro de exemplos clássicos de um clique
+    if (estado.aba === "funcoes") {
+      $("#legenda-opcoes").textContent = "Tipos de função (o da sua f(x) acende)";
+      lista.innerHTML = TIPOS.map(([id, nome, forma, ex]) => `<button type="button" class="tipo" data-tipo="${id}" data-exemplo="${ex}" title="Exemplo: ${ex}">${nome}<small class="mat">${forma}</small></button>`).join("");
+    } else {
+      $("#legenda-opcoes").textContent = "Exemplos para testar";
+      lista.innerHTML = EXEMPLOS[estado.aba].map(([t, sobre]) => `<button type="button" class="exemplo" data-exemplo="${t}"><span class="mat">${t}</span><small>${sobre}</small></button>`).join("");
+    }
     montarCampos();
     return;
   }
