@@ -4,6 +4,7 @@ import {
 import { drawGraph, autoRange } from "./graph.js";
 import { CursorOrchestra, animacoesLigadas, definirAnimacoes } from "./cursor-orchestra.js";
 import { DICAS } from "./dicas.js";
+import { apiNoAr, CONTAS_API } from "./api.js";
 
 const $ = (s) => document.querySelector(s);
 const fmt = formatNumber;
@@ -14,15 +15,15 @@ const MODULOS = {
     titulo: "Funções", descricao: "Escolha o tipo, informe x e veja a saída, a tabela e o gráfico.", legenda: "Tipo de função",
     opcoes: Object.entries(FUNCOES).map(([id, f]) => ({ id, nome: f.nome, sub: f.formula })),
     campos: () => [{ id: "x", rotulo: "Valor de x", padrao: "10", min: -100, max: 100 }],
-    calcular(id, v) {
-      const F = FUNCOES[id], x = v.x, y = calculateFunction(id, x);
+    calcular(id, v, conta) {
+      const F = FUNCOES[id], x = v.x, y = conta.y;
       const r = F.intervalo, range = { ...r, xMin: Math.min(r.xMin, x - 2), xMax: Math.max(r.xMax, x + 2) };
       Object.assign(range, autoRange(F.f, range.xMin, range.xMax, [y, r.yMin, r.yMax]));
       return {
         expressao: `${F.letra}(${fmt(x)})`, valor: fmt(y, 4), numero: y, nota: F.explica(x),
         passos: [`Fórmula: ${F.formula}.`, `Substitua x por ${fmt(x)}.`, `Resultado: ${F.letra}(${fmt(x)}) = ${fmt(y, 4)}.`],
         dados: [["Domínio", F.dominio, true], ["Imagem", F.imagem, true]],
-        tabela: { titulo: "Entradas e saídas", cols: ["x", `${F.letra}(x)`], linhas: tabelaFuncao(id, x).map((p) => [fmt(p.x), fmt(p.y, 2)]), atual: 2 },
+        tabela: { titulo: "Entradas e saídas", cols: ["x", `${F.letra}(x)`], linhas: conta.tabela.map((p) => [fmt(p.x), fmt(p.y, 2)]), atual: 2 },
         grafico: { f: F.f, range, points: [{ x, y }] }, arrastar: { campos: ["x"], alvo: "ponto" },
         legenda: [["curva", F.formula], ["ponto", `(${fmt(x)}; ${fmt(y, 2)})`]],
       };
@@ -32,8 +33,8 @@ const MODULOS = {
     titulo: "Limites", descricao: "Veja para onde a função vai quando x se aproxima de um valor.", legenda: "Caso",
     opcoes: Object.entries(LIMITES).map(([id, l]) => ({ id, nome: l.nome, sub: l.formula(5) })),
     campos: (id) => (LIMITES[id].pedeA ? [{ id: "a", rotulo: "x tende a (a)", padrao: "5", min: -50, max: 50 }] : []),
-    calcular(id, v) {
-      const L = LIMITES[id], a = v.a ?? 5, r = L.calcular(a);
+    calcular(id, v, r) {
+      const L = LIMITES[id], a = v.a ?? 5;
       const lado = (pts, nome) => pts.map((p) => [fmt(p.x, 4), fmt(p.y, 4), nome]);
       const linhas = [...lado(r.esquerda, id === "infinito" ? "x → ∞" : "esquerda"), ...lado(r.direita, "direita")];
       let grafico, legenda;
@@ -65,8 +66,8 @@ const MODULOS = {
     titulo: "Derivadas", descricao: "Escolha a regra e um ponto: a derivada é a inclinação da reta tangente.", legenda: "Regra de derivação",
     opcoes: Object.entries(DERIVADAS).map(([id, d]) => ({ id, nome: d.nome, sub: d.fTexto })),
     campos: () => [{ id: "x", rotulo: "Ponto x₀", padrao: "1", min: -20, max: 20 }],
-    calcular(id, v) {
-      const D = DERIVADAS[id], x0 = v.x, r = calcularDerivada(id, x0);
+    calcular(id, v, r) {
+      const D = DERIVADAS[id], x0 = v.x;
       if (!r.ok) return { erro: r.erro, expressao: `f′(${fmt(x0)})`, grafico: { f: D.f, range: { xMin: x0 - 6, xMax: x0 + 6, yMin: -30, yMax: 30 } }, legenda: [["curva", D.fTexto], ["buraco", `sem valor em x = ${fmt(x0)}`]] };
       return {
         expressao: `f′(${fmt(x0)})`, valor: fmt(r.inclinacao, 4), numero: r.inclinacao, nota: `Regra: ${D.regra}`,
@@ -85,8 +86,8 @@ const MODULOS = {
       { id: "a", rotulo: "De a", padrao: String(INTEGRAIS[id].a).replace(".", ","), min: -50, max: 50 },
       { id: "b", rotulo: "Até b", padrao: String(INTEGRAIS[id].b).replace(".", ","), min: -50, max: 50 },
     ],
-    calcular(id, v) {
-      const I = INTEGRAIS[id], { a, b } = v, r = calcularIntegral(id, a, b);
+    calcular(id, v, r) {
+      const I = INTEGRAIS[id], { a, b } = v;
       const lo = Math.min(a, b), hi = Math.max(a, b), m = Math.max(1, (hi - lo) * 0.2);
       return {
         expressao: `${I.integral.replace("∫", `∫[${fmt(a)}; ${fmt(b)}]`)}`, valor: fmt(r.valor, 4), numero: r.valor, nota: `Primitiva: F(x) = ${I.primitiva}`,
@@ -99,6 +100,26 @@ const MODULOS = {
     },
   },
 };
+
+// ───────── contas: no servidor (api.js) quando ele está no ar; senão aqui mesmo, com math.js
+const CONTAS_LOCAIS = {
+  funcoes: (id, v) => ({ ok: true, y: calculateFunction(id, v.x), tabela: tabelaFuncao(id, v.x) }),
+  limites: (id, v) => LIMITES[id].calcular(v.a ?? 5),
+  derivadas: (id, v) => calcularDerivada(id, v.x),
+  integrais: (id, v) => calcularIntegral(id, v.a, v.b),
+};
+let servidor = false;
+async function fazerConta(aba, id, v, arrastando) {
+  // arrastando, a conta fica no navegador para o ponto acompanhar o mouse sem atraso
+  if (servidor && !arrastando) {
+    try { return await CONTAS_API[aba](id, v); } catch { servidor = false; mostrarFonte(); }
+  }
+  return CONTAS_LOCAIS[aba](id, v);
+}
+function mostrarFonte() {
+  const el = $("#fonte-contas");
+  if (el) el.textContent = servidor ? "Contas feitas no servidor (API)" : "Contas feitas no navegador";
+}
 
 // ───────── estado e tela
 // abre cada aba na opção que melhor mostra a ideia (a constante deixa a secante e os retângulos planos)
@@ -153,7 +174,9 @@ function montarCampos() {
   calcular();
 }
 
-function calcular({ piscar = false, arrastando = false } = {}) {
+let pedido = 0;
+async function calcular({ piscar = false, arrastando = false } = {}) {
+  const meu = ++pedido;
   const M = MODULOS[estado.aba], op = opcaoAtual(), campos = M.campos(op), chave = `${estado.aba}:${op}`, vals = valoresDe(chave, campos);
   const numeros = {}; let valido = true;
   for (const c of campos) {
@@ -170,7 +193,9 @@ function calcular({ piscar = false, arrastando = false } = {}) {
     $("#dados").innerHTML = ""; $("#tabela").innerHTML = "";
     return;
   }
-  const R = M.calcular(op, numeros);
+  const conta = await fazerConta(estado.aba, op, numeros, arrastando);
+  if (meu !== pedido) return; // chegou uma digitação mais nova enquanto esperava
+  const R = M.calcular(op, numeros, conta);
   const anterior = ultimo, mesmaAba = ultimaAba === estado.aba;
   // arrastando, a escala fica parada (senão a janela segue o ponto e ele foge do mouse)
   if (arrastando && anterior?.grafico && R.grafico) R.grafico = { ...R.grafico, range: anterior.grafico.range };
@@ -437,5 +462,7 @@ botaoAnim.addEventListener("click", () => {
 });
 
 montarAba();
+mostrarFonte();
+apiNoAr().then((ok) => { servidor = ok; mostrarFonte(); if (ok) calcular(); });
 requestAnimationFrame(() => { moverIndicador(true); orquestra.play(pecas); });
 addEventListener("resize", () => moverIndicador(true));

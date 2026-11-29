@@ -144,6 +144,7 @@ h1, h2 { margin: 0; text-wrap: balance; }
   .dica { position: static; width: auto; margin-top: 14px; }
 }
 .visor-nota { min-width: 0; }
+.fonte-contas { margin: 6px 0 0; color: var(--visor-tinta-2); font-size: .78rem; opacity: .75; }
 /* etiqueta de nome, como na caixa de diálogo de visual novel */
 .visor.com-erro .visor-resultado output { color: var(--visor-acento); }
 
