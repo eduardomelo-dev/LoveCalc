@@ -183,13 +183,15 @@ const TELAS_LIVRES = {
   },
   derivadas(v, r) {
     const A = v.fx, x0 = v.x;
-    if (!r.ok) return { erro: r.erro, expressao: `f′(${fmt(x0)})`, passos: [`f(x) = ${A.texto}.`, r.erro], grafico: { f: A.f, range: autoRange(A.f, x0 - 3, x0 + 3) }, legenda: [["curva", `f(x) = ${A.texto}`]] };
+    const marcasDer = LIVRE.classificar(A).tipo === "modular" ? LIVRE.classificar(A).marcas ?? [] : [];
+    if (!r.ok) return { erro: r.erro, expressao: `f′(${fmt(x0)})`, passos: [`f(x) = ${A.texto}.`, r.erro], grafico: { f: A.f, range: autoRange(A.f, x0 - 3, x0 + 3), marcas: marcasDer }, legenda: [["curva", `f(x) = ${A.texto}`]] };
     return {
       expressao: `f′(${fmt(x0)})`, valor: fmt(r.inclinacao, 4), numero: r.inclinacao, nota: `Regra principal: ${r.regra.nome} · ${r.regra.formula}`,
       passos: [`f(x) = ${A.texto}.`, `A última operação da expressão pede a regra ${r.regra.nome.toLowerCase()}: ${r.regra.formula}.`,
-        ...(r.regras.length > 1 ? [`Regras usadas no caminho: ${r.regras.join(", ")}.`] : []), `f′(x) = ${r.derivadaTexto}.`, `Em x₀ = ${fmt(x0)}: f′(${fmt(x0)}) = ${fmt(r.inclinacao, 4)}.`],
-      dados: [["Regra principal", r.regra.nome], ["f(x₀)", fmt(r.y0, 4)], ["f′(x₀)", fmt(r.inclinacao, 4)], ["Conferência numérica", fmt(r.numerica, 4)]],
-      grafico: { f: A.f, range: autoRange(A.f, x0 - 2, x0 + 2, [r.y0, r.y0 + r.inclinacao]), tangent: r.tangente, points: [{ x: x0, y: r.y0 }], inclinacao: { x0, y0: r.y0, m: r.inclinacao } },
+        ...(r.regras.length > 1 ? [`Regras usadas no caminho: ${r.regras.join(", ")}.`] : []), `f′(x) = ${r.derivadaTexto}.`,
+        ...(r.porPartes ? [`Por partes, como na lousa: f′(x) = ${r.porPartes}.`] : []), `Em x₀ = ${fmt(x0)}: f′(${fmt(x0)}) = ${fmt(r.inclinacao, 4)}.`],
+      dados: [["Regra principal", r.regra.nome], ...(r.porPartes ? [["f′ por partes", r.porPartes, true]] : []), ["f(x₀)", fmt(r.y0, 4)], ["f′(x₀)", fmt(r.inclinacao, 4)], ["Conferência numérica", fmt(r.numerica, 4)]],
+      grafico: { f: A.f, range: autoRange(A.f, x0 - 2, x0 + 2, [r.y0, r.y0 + r.inclinacao]), tangent: r.tangente, points: [{ x: x0, y: r.y0 }], inclinacao: { x0, y0: r.y0, m: r.inclinacao }, marcas: marcasDer },
       cena: { tipo: "secante", f: A.f, x0, inclinacao: r.inclinacao }, arrastar: { campos: ["x"], alvo: "ponto" },
       legenda: [["curva", `f(x) = ${A.texto}`], ["tangente", `reta tangente (inclinação ${fmt(r.inclinacao, 2)})`], ["ponto", `x₀ = ${fmt(x0)}`]],
     };

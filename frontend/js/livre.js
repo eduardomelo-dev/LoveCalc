@@ -192,6 +192,7 @@ export function criarLivre(math) {
     if (funcs.has("sqrt") || funcs.has("cbrt") || ops.some((n) => n.op === "^" && !temX(n.args[1]) && !Number.isInteger(n.args[1].evaluate())))
       tipos.push(["irracional", "Irracional (com raiz)", "a raiz quadrada só existe para valores ≥ 0"]);
     if (!tipos.length) return { tipo: "outra", nome: "Outra", explicacao: "Função lida e calculada ponto a ponto." };
+    if (tipos.length === 1 && tipos[0][0] === "modular") return { tipo: "modular", nome: "Modular", ...modular(analise) };
     if (tipos.length === 1) return { tipo: tipos[0][0], nome: tipos[0][1], explicacao: `Função ${tipos[0][1].toLowerCase()}: ${tipos[0][2]}.` };
     return { tipo: "composta", tipos: tipos.map((t) => t[0]), nome: `Composta (${tipos.map((t) => t[1].toLowerCase()).join(" + ")})`, explicacao: `Mistura ${tipos.map((t) => t[1].toLowerCase()).join(" e ")}: ${tipos[0][2]}.` };
   }
@@ -265,6 +266,7 @@ export function criarLivre(math) {
     const h = 1e-5 * Math.max(1, Math.abs(x0)), numerica = (f(x0 + h) - f(x0 - h)) / (2 * h);
     return {
       ok: true, y0, inclinacao: m, numerica, tangente: (x) => y0 + m * (x - x0),
+      porPartes: derivadaPorPartes(analise, df),
       derivadaTexto: grau !== null && grau > 0 ? textoPolinomio(coeficientes(node, grau).slice(1).map((c, k) => c * (k + 1))) : bonito(dnode), df,
       regra: { nome: REGRA[principal][0], formula: REGRA[principal][1] },
       regras: usadas.map((r) => REGRA[r][0]),
@@ -272,6 +274,49 @@ export function criarLivre(math) {
   }
 
   // ───────── integral: primitiva por regras simples, sempre conferida derivando de volta
+  /** f′ por partes quando a função é modular e reta entre os bicos: "−2 se x < 3; 2 se x > 3". */
+  function derivadaPorPartes(analise, df) {
+    const bs = bicos(analise.node);
+    if (!bs.length) return null;
+    const pontos = [bs[0] - 1, ...bs.slice(1).map((b, i) => (bs[i] + b) / 2), bs.at(-1) + 1];
+    const partes = [];
+    for (const [i, x] of pontos.entries()) {
+      const d1 = df(x), d2 = df(x + (i === pontos.length - 1 ? 0.5 : -0.25));
+      if (!Number.isFinite(d1) || Math.abs(d1 - d2) > 1e-9) return null; // não é reta nesse pedaço
+      const faixa = i === 0 ? `x < ${fmt(bs[0])}` : i === pontos.length - 1 ? `x > ${fmt(bs.at(-1))}` : `${fmt(bs[i - 1])} < x < ${fmt(bs[i])}`;
+      partes.push(`${fmt(Math.abs(d1) < 1e-12 ? 0 : d1)} se ${faixa}`);
+    }
+    return `${partes.join("; ")}; não existe em x = ${bs.map(fmt).join(" e x = ")}`;
+  }
+
+  /**
+   * Bicos da função modular: os x onde o que está dentro de cada |u| (u linear) vale zero.
+   * Com um bico só e a função reta dos dois lados, diz para onde abre e qual é a imagem.
+   */
+  function bicos(node) {
+    const xs = [];
+    for (const n of node.filter((k) => k.isFunctionNode && k.fn.name === "abs")) {
+      const u = n.args[0], a = coefLinear(u);
+      if (a === null) continue;
+      const x = -compilar(u)(0) / a;
+      if (Number.isFinite(x) && !xs.some((v) => Math.abs(v - x) < 1e-9)) xs.push(Math.abs(x) < 1e-12 ? 0 : x);
+    }
+    return xs.sort((p, q) => p - q);
+  }
+  function modular(analise) {
+    const { f, node } = analise, bs = bicos(node);
+    if (!bs.length) return { explicacao: "Função modular: tem um bico onde o que está dentro de | | vale zero." };
+    const marcas = bs.map((x) => ({ x, y: f(x), rotulo: `bico (${fmt(x)}; ${fmt(f(x))})` }));
+    if (bs.length === 1) {
+      const b = bs[0], y = f(b), inc = (x0, x1) => (f(x1) - f(x0)) / (x1 - x0);
+      const esq = inc(b - 2, b - 1), dir = inc(b + 1, b + 2);
+      const reta = Math.abs(inc(b - 3, b - 2) - esq) < 1e-9 && Math.abs(inc(b + 2, b + 3) - dir) < 1e-9;
+      if (reta && esq < 0 && dir > 0) return { marcas, bicos: bs, explicacao: `Bico em (${fmt(b)}; ${fmt(y)}), onde o de dentro do | | zera. Abre para cima: mínimo ${fmt(y)}, imagem [${fmt(y)}, +∞).` };
+      if (reta && esq > 0 && dir < 0) return { marcas, bicos: bs, explicacao: `Bico em (${fmt(b)}; ${fmt(y)}), onde o de dentro do | | zera. Abre para baixo: máximo ${fmt(y)}, imagem (−∞, ${fmt(y)}].` };
+    }
+    return { marcas, bicos: bs, explicacao: `Bico${bs.length > 1 ? "s" : ""} em x = ${bs.map(fmt).join(" e x = ")}, onde o de dentro do | | zera.` };
+  }
+
   function coefLinear(u) {
     // u = a·x + b → devolve a (ou null se u não é linear em x)
     try {

@@ -117,6 +117,26 @@ describe("tipos de função que a professora pode pedir", () => {
     for (const [t, tipo] of casos) assert.deepEqual(L.classificar(ler(t)).tipos, [tipo], t);
     assert.deepEqual(L.classificar(ler("e^x·sen(x)")).tipos, ["exponencial", "trigonometrica"]);
   });
+  test("modular 2|x − 3| − 4 resolvida à mão: bico, imagem, raízes, derivada, limite e integral", () => {
+    const a = ler("2|x − 3| − 4"), c = L.classificar(a);
+    assert.equal(c.tipo, "modular");
+    assert.deepEqual(c.marcas.map((m) => [m.x, m.y]), [[3, -4]]);
+    assert.match(c.explicacao, /Bico em \(3; −4\).*Abre para cima: mínimo −4, imagem \[−4, \+∞\)/);
+    for (const [x, y] of [[0, 2], [5, 0], [1, 0], [-2, 6], [3, -4]]) assert.equal(a.f(x), y);
+    assert.equal(L.derivar(a, 5).inclinacao, 2);
+    assert.equal(L.derivar(a, 1).inclinacao, -2);
+    assert.equal(L.derivar(a, 5).porPartes, "−2 se x < 3; 2 se x > 3; não existe em x = 3");
+    assert.equal(L.derivar(a, 3).ok, false);
+    const lim = L.limite(a, 3); assert.equal(lim.caso, "Contínua"); assert.equal(lim.valor, -4);
+    igual(L.integrar(a, 0, 6).valor, -6, "∫₀⁶", 1e-9);
+  });
+  test("outras modulares", () => {
+    assert.match(L.classificar(ler("−|x + 1| + 5")).explicacao, /Bico em \(−1; 5\).*Abre para baixo: máximo 5, imagem \(−∞, 5\]/);
+    assert.match(L.classificar(ler("100 − 2|x − 50|")).explicacao, /Bico em \(50; 100\)/);
+    assert.match(L.classificar(ler("|x − 1| + |x + 1|")).explicacao, /Bicos em x = −1 e x = 1/);
+    assert.equal(L.derivar(ler("|x − 1| + |x + 1|"), 0).porPartes, "−2 se x < −1; 0 se −1 < x < 1; 2 se x > 1; não existe em x = −1 e x = 1");
+    assert.equal(L.derivar(ler("|x² − 4|"), 3).porPartes, null);
+  });
   test("vértice da parábola x² − 5x + 6", () => {
     const c = L.classificar(ler("x² − 5x + 6"));
     igual(c.marcas[0].x, 2.5, "xv"); igual(c.marcas[0].y, -0.25, "yv");
