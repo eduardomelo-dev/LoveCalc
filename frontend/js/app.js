@@ -584,8 +584,23 @@ $(".abas").addEventListener("keydown", (e) => {
   const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (d) { e.preventDefault(); trocarAba(abas[(i + d + abas.length) % abas.length].dataset.aba, { foco: true }); }
 });
+// ───────── modo telão: só a função, o resultado e o gráfico, grandes (tecla F liga e desliga; Esc sai)
+const botaoTelao = $("#botao-telao");
+function aplicarTelao(ligado) {
+  document.documentElement.dataset.telao = ligado ? "on" : "off";
+  botaoTelao.setAttribute("aria-pressed", String(ligado));
+  try { localStorage.setItem("lovecalc-telao", ligado ? "on" : "off"); } catch { /* sem armazenamento: só não lembra */ }
+  // o layout muda de tamanho: redesenha o gráfico e reposiciona a pílula das abas
+  requestAnimationFrame(() => { moverIndicador(true); desenhar(); });
+}
+botaoTelao.addEventListener("click", () => aplicarTelao(document.documentElement.dataset.telao !== "on"));
+// abre no telão se a pessoa deixou ligado da última vez, ou com ?telao no endereço (bom para favorito)
+try { if (localStorage.getItem("lovecalc-telao") === "on" || new URLSearchParams(location.search).has("telao")) aplicarTelao(true); } catch { /* segue desligado */ }
+
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.documentElement.dataset.telao === "on") { aplicarTelao(false); return; }
   if (e.target.closest("input") || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "f" || e.key === "F") { e.preventDefault(); aplicarTelao(document.documentElement.dataset.telao !== "on"); return; }
   const n = ["1", "2", "3", "4"].indexOf(e.key);
   if (n >= 0) trocarAba(Object.keys(MODULOS)[n], { foco: true });
 });

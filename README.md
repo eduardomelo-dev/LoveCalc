@@ -58,6 +58,10 @@ um clique num tipo preenche um exemplo dele). A calculadora:
 A leitura e a derivada usam o [math.js](https://mathjs.org) 15.2.0, copiado em `frontend/vendor/mathjs/` para
 funcionar sem internet. As contas da função livre ficam no navegador.
 
+**Modo telão:** a tecla **F** (ou o botão "Telão" no topo) deixa só a barra da função, o visor e o gráfico, bem
+grandes, para a turma ler de longe. **Esc** sai. Abre direto no telão com `?telao` no endereço, por exemplo
+`http://localhost:4173/?telao#derivadas`, e a escolha fica lembrada.
+
 Dá para abrir direto numa aba pelo endereço: `http://localhost:4173/#integrais`, `#derivadas`, `#limites`.
 As funções prontas antigas (`math.js`) continuam no código e na API como reserva, caso o math.js não carregue.
 

@@ -258,6 +258,8 @@ html[data-animacoes="off"] *, html[data-animacoes="off"] *::before, html[data-an
   font: 600 0.92rem var(--sans); color: var(--tinta-2); cursor: pointer;
   transition: border-color var(--rapido), background-color var(--rapido), color var(--rapido);
 }
+.botao-telao + .botao-anim { margin-left: 8px; }
+.botao-telao kbd { font: 600 0.72rem var(--sans); color: var(--tinta-3); border: 1px solid var(--linha); border-radius: 5px; padding: 0 5px; margin-left: 2px; }
 .botao-anim svg { width: 18px; height: 18px; fill: var(--tinta-2); stroke: var(--superficie); stroke-width: 1.2; stroke-linejoin: round; }
 .botao-anim i { width: 30px; height: 18px; border-radius: 9px; background: var(--linha-forte); position: relative; transition: background-color var(--rapido); }
 .botao-anim i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(42, 16, 32, 0.3); transition: transform var(--rapido); }
@@ -318,3 +320,38 @@ html[data-animacoes="off"] *, html[data-animacoes="off"] *::before, html[data-an
 .grafico canvas.arrastando { cursor: grabbing !important; }
 .legenda-grafico.arrastavel::after { content: attr(data-arrastar); margin-left: auto; color: var(--tinta-3); font-size: 0.92rem; }
 
+
+
+/* ───────── modo telão (tecla F): a função numa barra fina no topo; visor e gráfico ocupam a tela ───────── */
+html[data-telao="on"] .painel {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "controles controles" "visor grafico";
+}
+html[data-telao="on"] .detalhes,
+html[data-telao="on"] .controles h1,
+html[data-telao="on"] .controles .descricao,
+html[data-telao="on"] .controles .opcoes,
+html[data-telao="on"] .campo .ajuda { display: none; }
+html[data-telao="on"] .controles { padding: 12px 18px; overflow: visible; }
+html[data-telao="on"] .controles.com-livre .valores { border-bottom: 0; padding: 0; }
+html[data-telao="on"] .valores { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+html[data-telao="on"] .campos { grid-template-columns: minmax(0, 2.4fr) repeat(2, minmax(110px, 0.6fr)); align-items: end; }
+html[data-telao="on"] .campo.texto { grid-column: auto; }
+html[data-telao="on"] .campo.texto input { font-size: 1.6rem; }
+html[data-telao="on"] .campo input { font-size: 1.45rem; padding: 8px 12px; }
+html[data-telao="on"] .botao-calcular { margin-top: 0; font-size: 1.2rem; padding: 14px 22px; }
+html[data-telao="on"] .simbolos { margin-top: 4px; }
+html[data-telao="on"] .visor { display: flex; flex-direction: column; justify-content: center; padding: 28px 34px; }
+html[data-telao="on"] .chip-visor { font-size: clamp(1.6rem, 2.4vw, 2.3rem); }
+html[data-telao="on"] .visor-expressao { font-size: clamp(1.8rem, 2.6vw, 2.6rem); }
+html[data-telao="on"] .visor-resultado output { font-size: clamp(4rem, 8vw, 7.5rem); }
+html[data-telao="on"] .visor-resultado output.texto { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
+html[data-telao="on"] .visor-resultado .igual { font-size: 3.6rem; }
+html[data-telao="on"] .visor-fala { font-size: clamp(1.25rem, 1.7vw, 1.6rem); max-width: none; }
+html[data-telao="on"] .visor-cena { font-size: 1.25rem; }
+html[data-telao="on"] .legenda-grafico { font-size: 1.15rem; }
+html[data-telao="on"] .abas button kbd { display: none; }
+@media (max-width: 900px) {
+  .botao-telao { display: none; }
+}
