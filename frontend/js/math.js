@@ -4,7 +4,16 @@
 export function formatNumber(value, casas = 2) {
   if (value === Infinity) return "+∞";
   if (value === -Infinity) return "−∞";
-  return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas }).format(value).replace("-", "−");
+  // números gigantes ou minúsculos em notação científica, como numa calculadora: −1,241 × 10⁵⁴
+  const abs = Math.abs(value);
+  if (Number.isFinite(value) && (abs >= 1e9 || (abs > 0 && abs < 1e-6))) {
+    let exp = Math.floor(Math.log10(abs)), mant = value / 10 ** exp;
+    if (Math.abs(Number(mant.toFixed(3))) >= 10) { mant /= 10; exp += 1; }
+    const sobrescrito = String(exp).replace("-", "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+    return `${formatNumber(mant, 3)} × 10${sobrescrito}`;
+  }
+  const texto = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas }).format(value).replace("-", "−");
+  return texto === "−0" ? "0" : texto; // −0,0000001 arredondado não vira "−0"
 }
 
 /** Lê um número digitado ("2,5", "-3", " 10 ") e confere o intervalo permitido. */

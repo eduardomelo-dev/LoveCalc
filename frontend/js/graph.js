@@ -1,6 +1,7 @@
 // Plano cartesiano em canvas, sem bibliotecas. Desenha uma função e, por cima, as "zonas" que explicam
 // o resultado: área com sinal, triângulo de inclinação, assíntotas, buracos, guias até os eixos e rótulos.
 // Tudo o que o gráfico mostra fica parado na tela depois das animações (nada depende de "ver a cena").
+import { formatNumber } from "./math.js";
 
 /** Amostra f no intervalo; pontos não finitos viram null (quebra a linha). */
 export function sample(f, xMin, xMax, steps = 240) {
@@ -296,9 +297,6 @@ function etiqueta(ctx, texto, x, y, alinhar, fundo, cor, fonte) {
   ctx.fillStyle = cor; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(texto, x0 + 8, y + 0.5);
 }
 
-const fmt3 = (v) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: Math.abs(v) < 1 ? 3 : 2 }).format(Math.abs(v) < 1e-9 ? 0 : v).replace("-", "−");
-
-const fmt = (v) => {
-  const r = Math.abs(v) < 1e-9 ? 0 : v;
-  return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(r).replace("-", "−");
-};
+// mesma formatação do resto da tela (vírgula decimal, "−" tipográfico, notação científica para gigantes)
+const fmt3 = (v) => formatNumber(Math.abs(v) < 1e-9 ? 0 : v, Math.abs(v) < 1 ? 3 : 2);
+const fmt = (v) => formatNumber(Math.abs(v) < 1e-9 ? 0 : v, 2);

@@ -26,7 +26,7 @@ const MODULOS = {
   funcoes: {
     titulo: "Funções", descricao: "Escolha o tipo, informe x e veja a saída, a tabela e o gráfico.", legenda: "Tipo de função",
     opcoes: Object.entries(FUNCOES).map(([id, f]) => ({ id, nome: f.nome, sub: f.formula })),
-    campos: () => [{ id: "x", rotulo: "Valor de x", nome: "o valor de x", padrao: "10", min: -100, max: 100 }],
+    campos: () => [{ id: "x", rotulo: "Valor de x", nome: "o valor de x", padrao: "10", min: -1000, max: 1000 }],
     calcular(id, v, conta) {
       const F = FUNCOES[id], x = v.x, y = conta.y;
       const r = F.intervalo, range = { ...r, xMin: Math.min(r.xMin, x - 2), xMax: Math.max(r.xMax, x + 2) };
@@ -44,7 +44,7 @@ const MODULOS = {
   limites: {
     titulo: "Limites", descricao: "Veja para onde a função vai quando x se aproxima de um valor.", legenda: "Caso",
     opcoes: Object.entries(LIMITES).map(([id, l]) => ({ id, nome: l.nome, sub: l.formula(5) })),
-    campos: (id) => (LIMITES[id].pedeA ? [{ id: "a", rotulo: "x tende a (a)", nome: "o valor de a", padrao: "5", min: -50, max: 50 }] : []),
+    campos: (id) => (LIMITES[id].pedeA ? [{ id: "a", rotulo: "x tende a (a)", nome: "o valor de a", padrao: "5", min: -1000, max: 1000 }] : []),
     calcular(id, v, r) {
       const L = LIMITES[id], a = v.a ?? 5;
       const lado = (pts, nome) => pts.map((p) => [fmt(p.x, 4), fmt(p.y, 4), nome]);
@@ -79,7 +79,7 @@ const MODULOS = {
   derivadas: {
     titulo: "Derivadas", descricao: "Escolha a regra e um ponto: a derivada é a inclinação da reta tangente.", legenda: "Regra de derivação",
     opcoes: Object.entries(DERIVADAS).map(([id, d]) => ({ id, nome: d.nome, sub: d.fTexto })),
-    campos: () => [{ id: "x", rotulo: "Ponto x₀", nome: "o ponto x₀", padrao: "1", min: -20, max: 20 }],
+    campos: () => [{ id: "x", rotulo: "Ponto x₀", nome: "o ponto x₀", padrao: "1", min: -1000, max: 1000 }],
     calcular(id, v, r) {
       const D = DERIVADAS[id], x0 = v.x;
       if (!r.ok) return { erro: r.erro, expressao: `f′(${fmt(x0)})`, grafico: { f: D.f, range: { xMin: x0 - 6, xMax: x0 + 6, yMin: -30, yMax: 30 }, assintotasV: [{ x: D.polo, rotulo: `x = ${fmt(D.polo)}: não existe` }] }, legenda: [["curva", D.fTexto], ["tangente", `assíntota x = ${fmt(D.polo)}`]] };
@@ -99,8 +99,8 @@ const MODULOS = {
     titulo: "Integrais", descricao: "Escolha a regra e os limites a e b: a integral é a área acumulada.", legenda: "Regra de integração",
     opcoes: Object.entries(INTEGRAIS).map(([id, i]) => ({ id, nome: i.nome, sub: i.integral })),
     campos: (id) => [
-      { id: "a", rotulo: "De a", nome: "o início a", padrao: String(INTEGRAIS[id].a).replace(".", ","), min: -50, max: 50 },
-      { id: "b", rotulo: "Até b", nome: "o fim b", padrao: String(INTEGRAIS[id].b).replace(".", ","), min: -50, max: 50 },
+      { id: "a", rotulo: "De a", nome: "o início a", padrao: String(INTEGRAIS[id].a).replace(".", ","), min: -1000, max: 1000 },
+      { id: "b", rotulo: "Até b", nome: "o fim b", padrao: String(INTEGRAIS[id].b).replace(".", ","), min: -1000, max: 1000 },
     ],
     calcular(id, v, r) {
       const I = INTEGRAIS[id], { a, b } = v;
