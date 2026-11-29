@@ -274,11 +274,11 @@ function mostrarValor(R, anterior, arrastando = false) {
   };
   contagem = requestAnimationFrame(passo);
 }
-/** Troca um texto com um deslize curto (entra de baixo, desfocado → nítido). */
+/** Troca um texto com um deslize curto (entra de baixo e ganha opacidade). */
 function trocarTexto(el, texto) {
   if (el.textContent === texto) return;
   el.textContent = texto;
-  if (animacoesLigadas()) el.animate([{ opacity: 0, transform: "translateY(8px)", filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 560, easing: "cubic-bezier(.22,1,.36,1)" });
+  if (animacoesLigadas() && !document.hidden) el.animate([{ opacity: 0.2, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: "cubic-bezier(.16,1,.3,1)" });
 }
 
 // ───────── gráfico animado

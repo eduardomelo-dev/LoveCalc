@@ -150,13 +150,12 @@ Resposta:
 ```
 `valor` = F(b) − F(a); `numerica` é a conferência pela regra de Simpson com n = 200 (ou mais em intervalos longos: no máximo 0,025 por fatia). Se a = b, o valor é 0.
 
-## Como o front-end vai trocar para a API
+## Como o front-end usa a API (feito)
 
-1. Criar `frontend/js/api.js` com uma função por rota (`fetch` + tratamento de erro).
-2. Em `frontend/js/app.js`, trocar as chamadas de `calculateFunction`/`tabelaFuncao`, `LIMITES[caso].calcular`,
-   `calcularDerivada` e `calcularIntegral` pelas funções do `api.js`.
-3. Manter `math.js` como reserva: se `GET /api/saude` falhar, a calculadora continua funcionando offline.
-4. Os textos das fórmulas e as funções usadas para desenhar o gráfico continuam no front-end.
+1. `frontend/js/api.js` tem uma função por rota (`fetch`, tempo limite de 2 s e tratamento de erro).
+2. `frontend/js/app.js` pergunta `GET /api/saude` ao abrir. Com a API no ar, as contas vão para o servidor;
+   sem ela, usam `math.js` (a calculadora continua funcionando offline).
+3. Os textos das fórmulas e as funções usadas para desenhar o gráfico continuam no front-end.
 
-Os testes de `frontend/tests/math.test.js` servem de referência para os testes do back-end: os mesmos
-números de entrada devem dar os mesmos resultados.
+Os testes de paridade (`tests/paridade.test.js`, `tests/derivadas-integrais.test.js` e `tests/extremos.test.js`)
+garantem que os mesmos números de entrada dão os mesmos resultados nos dois lados.
