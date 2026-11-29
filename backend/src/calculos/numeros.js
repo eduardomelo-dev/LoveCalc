@@ -1,9 +1,9 @@
 // Ajudas para números: arredondar a saída e escrever no padrão brasileiro nos textos.
 
-/** Arredonda em 10 casas (evita 9.899999999); infinito ou NaN vira null. */
+/** Arredonda em 12 algarismos significativos (evita 9.899999999 sem zerar números minúsculos); infinito ou NaN vira null. */
 export function arredondar(valor) {
   if (!Number.isFinite(valor)) return null;
-  const r = Number(valor.toFixed(10));
+  const r = Number(valor.toPrecision(12));
   return r === 0 ? 0 : r; // evita -0
 }
 
@@ -13,7 +13,7 @@ export function formatNumber(value, casas = 2) {
   if (value === -Infinity) return "−∞";
   // números gigantes ou minúsculos em notação científica, como numa calculadora: −1,241 × 10⁵⁴
   const abs = Math.abs(value);
-  if (Number.isFinite(value) && (abs >= 1e9 || (abs > 0 && abs < 1e-6))) {
+  if (Number.isFinite(value) && (abs >= 1e9 || (abs > 0 && (abs < 1e-6 || abs < 0.5 * 10 ** -casas)))) {
     let exp = Math.floor(Math.log10(abs)), mant = value / 10 ** exp;
     if (Math.abs(Number(mant.toFixed(3))) >= 10) { mant /= 10; exp += 1; }
     const sobrescrito = String(exp).replace("-", "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);

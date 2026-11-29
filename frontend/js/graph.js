@@ -14,7 +14,12 @@ export function sample(f, xMin, xMax, steps = 240) {
 
 /** Intervalo de y que cabe a curva, com folga, e ignora valores absurdos. */
 export function autoRange(f, xMin, xMax, extras = []) {
-  const ys = sample(f, xMin, xMax, 160).filter(Boolean).map((p) => p.y).concat(extras).filter((y) => Math.abs(y) < 1e6);
+  // ignora valores absurdos (perto de uma assíntota), mas se eles forem a maioria a janela usa todos:
+  // senão a escala vira NaN e o gráfico fica em branco (ex.: x³ perto de x = 1000)
+  const finitos = sample(f, xMin, xMax, 160).filter(Boolean).map((p) => p.y).concat(extras).filter(Number.isFinite);
+  const razoaveis = finitos.filter((y) => Math.abs(y) < 1e6);
+  const ys = razoaveis.length >= finitos.length / 2 ? razoaveis : finitos;
+  if (!ys.length) return { xMin, xMax, yMin: -10, yMax: 10 };
   let yMin = Math.min(...ys), yMax = Math.max(...ys);
   if (yMin === yMax) { yMin -= 5; yMax += 5; }
   const pad = (yMax - yMin) * 0.12;
@@ -31,7 +36,7 @@ export function niceStep(span, alvo = 8) {
  * Parte positiva e parte negativa da área entre f e o eixo x, de a até b (regra do trapézio fina),
  * com o x médio de cada parte para posicionar o rótulo. Soma das duas = integral de a até b.
  */
-export function areasComSinal(f, a, b, n = 600) {
+export function areasComSinal(f, a, b, n = Math.min(200000, Math.max(600, Math.ceil(40 * Math.abs(b - a))))) {
   const lo = Math.min(a, b), hi = Math.max(a, b), dx = (hi - lo) / n, sinal = b < a ? -1 : 1;
   const parte = () => ({ valor: 0, momento: 0 });
   const pos = parte(), neg = parte();

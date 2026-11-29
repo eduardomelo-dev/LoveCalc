@@ -6,7 +6,7 @@ export function formatNumber(value, casas = 2) {
   if (value === -Infinity) return "−∞";
   // números gigantes ou minúsculos em notação científica, como numa calculadora: −1,241 × 10⁵⁴
   const abs = Math.abs(value);
-  if (Number.isFinite(value) && (abs >= 1e9 || (abs > 0 && abs < 1e-6))) {
+  if (Number.isFinite(value) && (abs >= 1e9 || (abs > 0 && (abs < 1e-6 || abs < 0.5 * 10 ** -casas)))) {
     let exp = Math.floor(Math.log10(abs)), mant = value / 10 ** exp;
     if (Math.abs(Number(mant.toFixed(3))) >= 10) { mant /= 10; exp += 1; }
     const sobrescrito = String(exp).replace("-", "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
@@ -18,11 +18,14 @@ export function formatNumber(value, casas = 2) {
 
 /** Lê um número digitado ("2,5", "-3", " 10 ") e confere o intervalo permitido. */
 export function lerNumero(texto, { min = -1000, max = 1000, nome = "o valor" } = {}) {
-  const limpo = String(texto ?? "").trim().replace(/\s/g, "").replace("−", "-").replace(",", ".");
+  const bruto = String(texto ?? "").trim().replace(/\s/g, "").replace("−", "-");
+  const limpo = bruto.replace(",", ".");
   if (limpo === "") return { ok: false, erro: `Digite ${nome}.` };
+  // "1.000" parece mil, mas para o computador é 1: recusa e explica ("0.001" começa com 0, então é decimal)
+  if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+$/.test(bruto)) return { ok: false, erro: `Não use ponto de milhar: escreva ${bruto.replace(/\./g, "")}. Para decimais, use vírgula.` };
   if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(limpo)) return { ok: false, erro: `Use só números em ${nome}, como 2,5 ou −3.` };
   const valor = Number(limpo);
-  if (valor < min || valor > max) return { ok: false, erro: `Use ${nome} entre ${formatNumber(min)} e ${formatNumber(max)}.` };
+  if (valor < min || valor > max) return { ok: false, erro: `Use ${nome} entre ${String(min).replace("-", "−")} e ${max}.` };
   return { ok: true, valor };
 }
 
@@ -69,14 +72,17 @@ export function tabelaFuncao(kind, x, passo = 1) {
 
 // ───────── Limites (3 casos)
 // Textos com sinal certo: a = −3 vira "x + 3" (e não "x − −3").
-const xMenos = (a) => (a === 0 ? "x" : a < 0 ? `x + ${formatNumber(-a)}` : `x − ${formatNumber(a)}`);
-const xMais = (a) => (a === 0 ? "x" : a < 0 ? `x − ${formatNumber(-a)}` : `x + ${formatNumber(a)}`);
-const entreParenteses = (a) => (a < 0 ? `(${formatNumber(a)})` : formatNumber(a));
+// Números do limite removível escritos por inteiro (até 10 casas): com a = 1,25, a² = 1,5625 e não 1,56,
+// senão x² − 1,56 não fatora como (x − 1,25)(x + 1,25) e a conta mostrada fica falsa.
+const nr = (v) => formatNumber(v, 10);
+const xMenos = (a) => (a === 0 ? "x" : a < 0 ? `x + ${nr(-a)}` : `x − ${nr(a)}`);
+const xMais = (a) => (a === 0 ? "x" : a < 0 ? `x − ${nr(-a)}` : `x + ${nr(a)}`);
+const entreParenteses = (a) => (a < 0 ? `(${nr(a)})` : nr(a));
 const APROX = [0.1, 0.01, 0.001];
 export const LIMITES = {
   removivel: {
     nome: "Removível",
-    formula: (a) => `lim x→${formatNumber(a + 0)} (x² − ${formatNumber(a * a)}) / (${xMenos(a + 0)})`,
+    formula: (a) => `lim x→${nr(a + 0)} (x² − ${nr(a * a)}) / (${xMenos(a + 0)})`,
     pedeA: true,
     calcular(a) {
       a += 0; // −0 vira 0
@@ -86,9 +92,9 @@ export const LIMITES = {
         esquerda: APROX.map((h) => ({ x: a - h, y: f(a - h) })),
         direita: APROX.map((h) => ({ x: a + h, y: f(a + h) })),
         passos: [
-          `Em x = ${formatNumber(a)} a fração vira 0/0: indeterminada.`,
-          `Fatore: x² − ${formatNumber(a * a)} = (${xMenos(a)})(${xMais(a)}).`,
-          `Simplifique (${xMenos(a)}) e substitua: ${formatNumber(a)} + ${entreParenteses(a)} = ${formatNumber(2 * a)}.`,
+          `Em x = ${nr(a)} a fração vira 0/0: indeterminada.`,
+          `Fatore: x² − ${nr(a * a)} = (${xMenos(a)})(${xMais(a)}).`,
+          `Simplifique (${xMenos(a)}) e substitua: ${nr(a)} + ${entreParenteses(a)} = ${nr(2 * a)}.`,
         ],
       };
     },
@@ -147,8 +153,10 @@ export const DERIVADAS = {
 /** Passo da diferença central: 0,0001, ou menor perto de um polo (senão a conta "pula" a divisão por zero). */
 export function passoDerivada(d, x0) {
   const h = 1e-4;
-  return d.polo === undefined ? h : Math.min(h, Math.abs(x0 - d.polo) / 1000);
+  return d.polo === undefined ? h : Math.min(h, Math.abs(x0 - d.polo) / 1e5);
 }
+/** Mais perto do polo que isso, o passo fica abaixo da precisão do computador e a conferência não vale. */
+export const coladoNoPolo = (d, x0) => d.polo !== undefined && Math.abs(x0 - d.polo) < 1e-9;
 
 /** Derivada em x0: valor exato pela regra, conferência numérica e reta tangente. */
 export function calcularDerivada(regra, x0) {
@@ -156,7 +164,9 @@ export function calcularDerivada(regra, x0) {
   const erro = d.proibido?.(x0);
   if (erro) return { ok: false, erro };
   const y0 = d.f(x0), inclinacao = d.df(x0), h = passoDerivada(d, x0);
-  const numerica = (d.f(x0 + h) - d.f(x0 - h)) / (2 * h);
+  // divide pela distância real entre os pontos (xp − xm), não por 2h: tira o erro de arredondamento do passo
+  const xp = x0 + h, xm = x0 - h;
+  const numerica = coladoNoPolo(d, x0) ? NaN : (d.f(xp) - d.f(xm)) / (xp - xm);
   return { ok: true, y0, inclinacao, numerica, tangente: (x) => y0 + inclinacao * (x - x0) };
 }
 

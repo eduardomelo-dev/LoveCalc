@@ -60,8 +60,12 @@ export function calcularDerivada(regra, x0) {
   const y0 = d.f(x0);
   const inclinacao = d.df(x0);
   // perto de um polo o passo encolhe, senão a conta "pula" a divisão por zero (igual ao math.js)
-  const h = d.polo === undefined ? H : Math.min(H, Math.abs(x0 - d.polo) / 1000);
-  const numerica = (d.f(x0 + h) - d.f(x0 - h)) / (2 * h);
+  const h = d.polo === undefined ? H : Math.min(H, Math.abs(x0 - d.polo) / 1e5);
+  // colado no polo (|x₀ + 2| < 1e−9) o passo fica abaixo da precisão do computador: a conferência vira null
+  const colado = d.polo !== undefined && Math.abs(x0 - d.polo) < 1e-9;
+  // divide pela distância real entre os pontos (xp − xm), não por 2h: tira o erro de arredondamento do passo
+  const xp = x0 + h, xm = x0 - h;
+  const numerica = colado ? NaN : (d.f(xp) - d.f(xm)) / (xp - xm);
   const b = y0 - inclinacao * x0;
 
   return {

@@ -2,9 +2,12 @@
 import { arredondar, formatNumber } from "./numeros.js";
 
 // Textos com sinal certo: a = −3 vira "x + 3" (e não "x − −3").
-const xMenos = (a) => (a === 0 ? "x" : a < 0 ? `x + ${formatNumber(-a)}` : `x − ${formatNumber(a)}`);
-const xMais = (a) => (a === 0 ? "x" : a < 0 ? `x − ${formatNumber(-a)}` : `x + ${formatNumber(a)}`);
-const entreParenteses = (a) => (a < 0 ? `(${formatNumber(a)})` : formatNumber(a));
+// Números do limite removível escritos por inteiro (até 10 casas): com a = 1,25, a² = 1,5625 e não 1,56,
+// senão x² − 1,56 não fatora como (x − 1,25)(x + 1,25) e a conta mostrada fica falsa.
+const nr = (v) => formatNumber(v, 10);
+const xMenos = (a) => (a === 0 ? "x" : a < 0 ? `x + ${nr(-a)}` : `x − ${nr(a)}`);
+const xMais = (a) => (a === 0 ? "x" : a < 0 ? `x − ${nr(-a)}` : `x + ${nr(a)}`);
+const entreParenteses = (a) => (a < 0 ? `(${nr(a)})` : nr(a));
 
 // Distâncias usadas para chegar perto do ponto.
 const APROX = [0.1, 0.01, 0.001];
@@ -15,7 +18,7 @@ const ponto = (f, x) => ({ x: arredondar(x), y: arredondar(f(x)) });
 export const LIMITES = {
   removivel: {
     pedeA: true,
-    formula: (a) => `lim x→${formatNumber(a + 0)} (x² − ${formatNumber(a * a)}) / (${xMenos(a + 0)})`,
+    formula: (a) => `lim x→${nr(a + 0)} (x² − ${nr(a * a)}) / (${xMenos(a + 0)})`,
     calcular(a) {
       a += 0; // −0 vira 0
       const f = (x) => (x * x - a * a) / (x - a);
@@ -25,9 +28,9 @@ export const LIMITES = {
         esquerda: APROX.map((h) => ponto(f, a - h)),
         direita: APROX.map((h) => ponto(f, a + h)),
         passos: [
-          `Em x = ${formatNumber(a)} a fração vira 0/0: indeterminada.`,
-          `Fatore: x² − ${formatNumber(a * a)} = (${xMenos(a)})(${xMais(a)}).`,
-          `Simplifique (${xMenos(a)}) e substitua: ${formatNumber(a)} + ${entreParenteses(a)} = ${formatNumber(2 * a)}.`,
+          `Em x = ${nr(a)} a fração vira 0/0: indeterminada.`,
+          `Fatore: x² − ${nr(a * a)} = (${xMenos(a)})(${xMais(a)}).`,
+          `Simplifique (${xMenos(a)}) e substitua: ${nr(a)} + ${entreParenteses(a)} = ${nr(2 * a)}.`,
         ],
       };
     },

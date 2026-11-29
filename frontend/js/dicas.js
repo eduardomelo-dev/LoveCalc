@@ -5,7 +5,7 @@ export const DICAS = {
     "Na quadrática, a > 0 abre para cima (mínimo); a < 0 abre para baixo (máximo).",
     "O vértice da parábola fica em x = −b/(2a).",
     "Na afim, o coeficiente angular é quanto y muda quando x anda 1.",
-    "A exponencial cresce multiplicando, por isso dispara rápido.",
+    "A exponencial aqui é limitada: E(x) cresce rápido no começo e vai se aproximando de 100 sem nunca chegar.",
   ],
   limites: [
     "Limite é para onde f(x) vai quando x se aproxima, não o valor no ponto.",
