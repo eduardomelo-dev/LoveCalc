@@ -131,7 +131,9 @@ const MODULOS = {
 
 // ───────── função livre: a pessoa digita f(x); o livre.js identifica o tipo e a regra (conta sempre no navegador)
 const LIVRE = globalThis.math ? criarLivre(globalThis.math) : null;
-const AJUDA_LIVRE = "Ex.: x^2 − 3x + 2, sen(2x), e^x, ln(x), |x − 1|, √x, 1/(x − 2)";
+const AJUDA_LIVRE = "Como na lousa: 2x(x + 1), sen(2x), |x − 1|";
+// botões que inserem o símbolo onde está o cursor (² e √ são difíceis de digitar no notebook)
+const SIMBOLOS = [["x²", "x²"], ["xⁿ", "^"], ["√", "√("], ["| |", "|"], ["sen", "sen("], ["ln", "ln("], ["eˣ", "e^("]];
 const campoFx = (padrao) => ({ id: "fx", tipo: "texto", rotulo: "f(x) =", nome: "a função", padrao });
 const CAMPOS_LIVRES = {
   funcoes: [campoFx("x^2 − 4x + 3"), { id: "x", rotulo: "Valor de x", nome: "o valor de x", padrao: "1", min: -1000, max: 1000 }],
@@ -149,7 +151,9 @@ const valorOu = (y, casas = 4) => (Number.isFinite(y) ? fmt(y, casas) : "não ex
 const TELAS_LIVRES = {
   funcoes(v, c) {
     const A = v.fx, x = v.x, y = c.y, t = c.tipo;
-    const range = autoRange(A.f, x - 6, x + 6, Number.isFinite(y) ? [y] : []);
+    // janela em volta do ponto que também mostra o vértice ou o bico (se houver)
+    const xs = [x, ...(t.marcas ?? []).map((m) => m.x)].filter(Number.isFinite), lo = Math.min(...xs), hi = Math.max(...xs);
+    const range = autoRange(A.f, lo - 3, hi + 3, [...(Number.isFinite(y) ? [y] : []), ...(t.marcas ?? []).map((m) => m.y)]);
     const base = {
       passos: [`f(x) = ${A.texto}.`, `Tipo identificado: ${t.nome}.`, `Substitua x por ${fmt(x)}: f(${fmt(x)}) = ${valorOu(y)}.`],
       dados: [["Tipo identificado", t.nome], ["Expressão lida", A.texto, true]],
@@ -169,12 +173,11 @@ const TELAS_LIVRES = {
     const limite = r.existe
       ? { a, existe: true, L: r.valor, esquerda: r.esquerda[2].y, direita: r.direita[2].y, rotulo: `L = ${fmt(r.valor)}` }
       : r.L1 != null && r.L2 != null ? { a, existe: false, esquerda: r.L1, direita: r.L2, rotulo: `${fmt(r.L1)} ≠ ${fmt(r.L2)}: não existe` } : null;
-    const lado = (pts, nome) => pts.map((p) => [fmt(p.x, 4), valorOu(p.y), nome]);
     return {
       expressao: `lim x→${fmt(a)} ${A.texto}`, valor: r.existe ? fmt(r.valor, 4) : infinito ?? "não existe", numero: r.existe ? r.valor : null, texto: !r.existe,
       nota: `Caso identificado: ${r.caso}.`, passos: r.passos,
-      dados: [["Caso", r.caso], ["f(a)", valorOu(r.fa)], ["f(a − 0,001)", valorOu(r.esquerda[2].y)], ["f(a + 0,001)", valorOu(r.direita[2].y)]],
-      tabela: { titulo: "Aproximação numérica", cols: ["x", "f(x)", "lado"], linhas: [...lado(r.esquerda, "esquerda"), ...lado(r.direita, "direita")] },
+      dados: [["Caso", r.caso], [`f(${fmt(a)})`, valorOu(r.fa)]],
+      tabela: { titulo: "Aproximação pelos dois lados", cols: ["h", "f(a − h)", "f(a + h)"], linhas: r.esquerda.map((p, i) => [fmt(Math.abs(p.x - a), 4), valorOu(p.y), valorOu(r.direita[i].y)]), atual: 2 },
       grafico: { f: A.f, range: autoRange(A.f, a - 3, a + 3, r.existe ? [r.valor] : []), holes: buraco ? [{ x: a, y: r.valor }] : [], limite,
         assintotasV: infinito || (r.L1 == null && !r.existe) ? [{ x: a, rotulo: `x = ${fmt(a)}` }] : [] },
       cena: { tipo: "aproximar", f: A.f, alvo: a, de: 2.5 }, arrastar: buraco ? { campos: ["a"], alvo: "buraco" } : null,
@@ -193,7 +196,7 @@ const TELAS_LIVRES = {
       dados: [["Regra principal", r.regra.nome], ...(r.porPartes ? [["f′ por partes", r.porPartes, true]] : []), ["f(x₀)", fmt(r.y0, 4)], ["f′(x₀)", fmt(r.inclinacao, 4)], ["Conferência numérica", fmt(r.numerica, 4)]],
       grafico: { f: A.f, range: autoRange(A.f, x0 - 2, x0 + 2, [r.y0, r.y0 + r.inclinacao]), tangent: r.tangente, points: [{ x: x0, y: r.y0 }], inclinacao: { x0, y0: r.y0, m: r.inclinacao }, marcas: marcasDer },
       cena: { tipo: "secante", f: A.f, x0, inclinacao: r.inclinacao }, arrastar: { campos: ["x"], alvo: "ponto" },
-      legenda: [["curva", `f(x) = ${A.texto}`], ["tangente", `reta tangente (inclinação ${fmt(r.inclinacao, 2)})`], ["ponto", `x₀ = ${fmt(x0)}`]],
+      legenda: [["curva", `f(x) = ${A.texto}`], ["secante", "secante (na animação)"], ["tangente", `reta tangente (inclinação ${fmt(r.inclinacao, 2)})`], ["ponto", `x₀ = ${fmt(x0)}`]],
     };
   },
   integrais(v, r) {
@@ -242,11 +245,16 @@ const TIPOS = [
 ];
 /** Linha de destaque do visor: o tipo identificado, mais a regra (derivada, integral) ou o caso (limite). */
 function linhaTipo(aba, v, conta) {
-  const tipo = `Tipo: ${LIVRE.classificar(v.fx).nome}`;
-  if (aba === "derivadas" && conta.ok) return `${tipo}  ·  Regra: ${conta.regra.nome}`;
-  if (aba === "integrais") return `${tipo}  ·  ${conta.primitiva ? `Regra: ${conta.primitiva.regras[0].split(":")[0]}` : "sem primitiva por regra simples"}`;
-  if (aba === "limites" && conta.caso) return `${tipo}  ·  Caso: ${conta.caso}`;
-  return tipo;
+  const c = LIVRE.classificar(v.fx);
+  const pares = [["Tipo", c.tipo === "composta" ? "Composta" : c.nome.replace(/ \(\d+º grau\)/, "")]];
+  if (aba === "derivadas" && conta.ok) pares.push(["Regra", conta.regra.nome]);
+  if (aba === "integrais") {
+    // a regra mais específica (ex.: Potência) em vez de "Soma", que só diz para integrar termo a termo
+    const regras = conta.primitiva?.regras ?? [], regra = (regras.find((r) => !r.startsWith("Soma")) ?? regras[0])?.split(":")[0];
+    pares.push(["Regra", regra ?? "sem primitiva simples"]);
+  }
+  if (aba === "limites" && conta.caso) pares.push(["Caso", conta.caso]);
+  return pares;
 }
 // com o math.js carregado, cada aba vira só "digite a função": as funções prontas ficam de reserva
 if (LIVRE) for (const [aba, M] of Object.entries(MODULOS)) {
@@ -308,7 +316,7 @@ function cores() {
     chip: v("--tinta"), chipTexto: v("--superficie"), chipClaro: "#ffffff",
   };
 }
-const COR_LEGENDA = { curva: "var(--g-curva)", tangente: "var(--g-reta)", ponto: "var(--tinta)", area: "var(--g-area-pos-forte)", areaNeg: "var(--g-area-neg-forte)", buraco: "var(--g-curva)", esquerda: "var(--g-esquerda)", direita: "var(--g-direita)" };
+const COR_LEGENDA = { secante: "var(--g-secante)", curva: "var(--g-curva)", tangente: "var(--g-reta)", ponto: "var(--tinta)", area: "var(--g-area-pos-forte)", areaNeg: "var(--g-area-neg-forte)", buraco: "var(--g-curva)", esquerda: "var(--g-esquerda)", direita: "var(--g-direita)" };
 
 function opcaoAtual() {
   const M = MODULOS[estado.aba];
@@ -354,12 +362,12 @@ function montarCampos() {
     const texto = c.tipo === "texto";
     return `<div class="campo${texto ? " texto" : ""}"><label for="campo-${c.id}">${c.rotulo}</label>
     <input id="campo-${c.id}" name="${c.id}" inputmode="${texto ? "text" : "decimal"}" autocomplete="off" spellcheck="false" autocapitalize="off" value="${esc(vals[c.id])}" aria-describedby="erro-${c.id}${texto ? ` ajuda-${c.id}` : ""}" />
-    ${texto ? `<p class="ajuda" id="ajuda-${c.id}">${AJUDA_LIVRE}</p>` : ""}<p class="erro" id="erro-${c.id}" role="alert"></p></div>`;
+    ${texto ? `<div class="simbolos" role="group" aria-label="Inserir símbolo">${SIMBOLOS.map(([r, t]) => `<button type="button" class="simbolo" data-inserir="${t}">${r}</button>`).join("")}</div><p class="ajuda" id="ajuda-${c.id}">${AJUDA_LIVRE}</p>` : ""}<p class="erro" id="erro-${c.id}" role="alert"></p></div>`;
   }).join("");
   calcular();
 }
 
-let pedido = 0;
+let pedido = 0, esperaErro = 0;
 async function calcular({ piscar = false, arrastando = false } = {}) {
   const meu = ++pedido;
   const M = MODULOS[estado.aba], op = opcaoAtual(), campos = M.campos(op), chave = `${estado.aba}:${op}`, vals = valoresDe(chave, campos);
@@ -373,15 +381,19 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
   const visor = $(".visor");
   $("#painel").classList.toggle("invalido", !valido);
   if (!valido) {
-    visor.classList.add("com-erro");
-    $("#visor-expressao").textContent = "Aguardando um valor válido";
-    $("#visor-tipo").textContent = "";
-    pararContagem(); $("#visor-valor").textContent = "—"; $("#visor-valor").classList.remove("texto");
-    $("#visor-nota").textContent = "Corrija o campo destacado para calcular.";
-    $("#passos").innerHTML = "<li>Corrija o campo destacado para calcular.</li>";
-    $("#dados").innerHTML = ""; $("#tabela").innerHTML = "";
+    // no meio da digitação (ex.: "x^2 +") o erro espera um pouco e o último resultado fica esmaecido, sem piscar
+    $("#painel").classList.remove("invalido");
+    clearTimeout(esperaErro);
+    esperaErro = setTimeout(() => {
+      if (meu !== pedido) return;
+      $("#painel").classList.add("invalido");
+      visor.classList.add("com-erro", "parado");
+      $("#visor-nota").textContent = "Corrija o campo destacado para calcular (o resultado acima é o anterior).";
+    }, piscar ? 0 : 350);
     return;
   }
+  clearTimeout(esperaErro);
+  visor.classList.remove("parado");
   const conta = await fazerConta(estado.aba, op, numeros, arrastando);
   if (meu !== pedido) return; // chegou uma digitação mais nova enquanto esperava
   mostrarFonte(op === "livre");
@@ -391,7 +403,8 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
   if (arrastando && anterior?.grafico && R.grafico) R.grafico = { ...R.grafico, range: anterior.grafico.range };
   ultimo = R; ultimaAba = estado.aba;
   visor.classList.toggle("com-erro", Boolean(R.erro));
-  trocarTexto($("#visor-tipo"), R.tipo ?? "");
+  const tipoHtml = (R.tipo ?? []).map(([rotulo, valor]) => `<span class="chip-visor"><small>${rotulo}</small> ${valor}</span>`).join("");
+  if ($("#visor-tipo").innerHTML !== tipoHtml) $("#visor-tipo").innerHTML = tipoHtml;
   document.querySelectorAll("#lista-opcoes .tipo").forEach((b) => b.classList.toggle("ativo", (R.tipos ?? []).includes(b.dataset.tipo)));
   trocarTexto($("#visor-expressao"), R.expressao);
   mostrarValor(R, anterior, arrastando);
@@ -406,6 +419,7 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
   det.classList.remove("entrando");
   if (novoAssunto && animacoesLigadas()) { void det.offsetWidth; det.classList.add("entrando"); }
   $("#legenda-grafico").classList.toggle("arrastavel", Boolean(R.arrastar) && !R.erro);
+  $("#legenda-grafico").dataset.arrastar = { ponto: "Arraste o ponto no gráfico", buraco: "Arraste o buraco (a) no gráfico", bordas: "Arraste as bordas a e b no gráfico" }[R.arrastar?.alvo] ?? "";
   $("#grafico").setAttribute("aria-label", `Gráfico: ${R.expressao} = ${R.erro ? "indefinido" : R.valor}. ${(R.legenda ?? []).map((l) => l[1]).join("; ")}.`);
   $("#legenda-grafico").innerHTML = (R.legenda ?? []).map(([k, t]) => `<span><i style="background:${COR_LEGENDA[k]}"></i>${t}</span>`).join("");
   animarGrafico(anterior, !mesmaAba ? "revelar" : piscar ? "cena" : arrastando ? "arrastar" : "transformar");
@@ -427,7 +441,7 @@ function mostrarValor(R, anterior, arrastando = false) {
     if (Number.isFinite(R.numero) && !R.erro) out.textContent = final; else trocarTexto(out, final);
     return;
   }
-  const casas = Math.abs(R.numero) < 10 ? 4 : 2, t0 = performance.now(), dur = 1100;
+  const casas = Math.abs(R.numero) < 10 ? 4 : 2, t0 = performance.now(), dur = 600;
   const passo = (agora) => {
     const k = Math.min(1, (agora - t0) / dur), e = 1 - (1 - k) ** 3;
     out.textContent = k < 1 ? fmt(de + (R.numero - de) * e, casas) : final;
@@ -551,6 +565,8 @@ function moverIndicador(instantaneo = false) {
 function trocarAba(aba, { foco = false } = {}) {
   if (aba === estado.aba && !foco) return;
   estado.aba = aba;
+  // o endereço acompanha a aba (#derivadas): recarregar ou mandar o link abre no mesmo lugar
+  if (location.hash.slice(1) !== aba) history.replaceState(null, "", `#${aba}`);
   document.querySelectorAll("[role=tab]").forEach((t) => {
     const sel = t.dataset.aba === aba;
     t.setAttribute("aria-selected", String(sel)); t.tabIndex = sel ? 0 : -1;
@@ -581,8 +597,17 @@ $("#lista-opcoes").addEventListener("click", (e) => {
 });
 $("#lista-opcoes").addEventListener("click", (e) => {
   const b = e.target.closest("[data-exemplo]"); if (!b) return;
-  const campo = $("#campo-fx"); campo.value = b.dataset.exemplo;
-  calcular({ piscar: true }); campo.focus();
+  const campo = $("#campo-fx");
+  campo.focus(); campo.select();
+  // insertText mantém o histórico do campo: Ctrl+Z volta para a função que estava digitada
+  if (!document.execCommand("insertText", false, b.dataset.exemplo)) campo.value = b.dataset.exemplo;
+  calcular({ piscar: true });
+});
+$("#campos").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-inserir]"); if (!b) return;
+  const campo = $("#campo-fx"); campo.focus();
+  if (!document.execCommand("insertText", false, b.dataset.inserir)) campo.setRangeText(b.dataset.inserir, campo.selectionStart, campo.selectionEnd, "end");
+  calcular();
 });
 $("#lista-opcoes").addEventListener("keydown", (e) => {
   if (LIVRE) return; // exemplos são botões comuns: Tab e Enter bastam
@@ -672,3 +697,4 @@ mostrarFonte();
 apiNoAr().then((ok) => { servidor = ok; mostrarFonte(); if (ok) calcular(); });
 requestAnimationFrame(() => { moverIndicador(true); orquestra.play(pecas); });
 addEventListener("resize", () => moverIndicador(true));
+addEventListener("hashchange", () => { const aba = location.hash.slice(1); if (MODULOS[aba]) trocarAba(aba); });

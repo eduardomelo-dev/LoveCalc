@@ -262,7 +262,11 @@ export function drawGraph(canvas, opcoes) {
       if (dentroX(a)) {
         etiqueta(ctx, `${fmt3(esquerda)} ←`, px - 14, Y(esquerda) + (existe ? 0 : 0), "right", cores.esquerda, cores.chipClaro, fonte);
         etiqueta(ctx, `→ ${fmt3(direita)}`, px + 14, Y(direita), "left", cores.direita, cores.chipClaro, fonte);
-        if (limite.rotulo) etiqueta(ctx, limite.rotulo, px, Math.max(pad.t + 14, (existe ? py : pad.t + 30) - (existe ? 34 : 0)), "center", cores.chip, cores.chipTexto, fonte);
+        // "L = …" acima do ponto; se não couber (limite no topo), vai para baixo, sem cobrir os valores laterais
+        if (limite.rotulo) {
+          const acima = (existe ? py : pad.t + 30) - (existe ? 34 : 0);
+          etiqueta(ctx, limite.rotulo, px, acima >= pad.t + 14 ? acima : Math.min(pad.t + h - 14, py + 34), "center", cores.chip, cores.chipTexto, fonte);
+        }
       }
     }
   }

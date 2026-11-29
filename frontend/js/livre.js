@@ -14,9 +14,12 @@ export function normalizar(texto) {
   s = s.replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/÷/g, "/").replace(/π/g, "pi").replace(/√/g, "sqrt");
   s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => `^${[...m].map((c) => SOBRESCRITOS.indexOf(c)).join("")}`);
   s = s.replace(/(\d),(\d)/g, "$1.$2");
+  // multiplicação implícita com parênteses: 2x(x+1), (x+1)(x−1), 3(x+2) (no math.js "x(" seria chamar uma função x)
+  s = s.replace(/(?<![a-z])x\s*\(/gi, "x*(").replace(/\)\s*\(/g, ")*(").replace(/(?<![a-z\d.])(\d+(?:\.\d+)?)\s*\(/gi, "$1*(");
   s = trocarModulos(s);
   // "senx" e "sen x" viram sen(x). Sem \b no começo: em "2sen(x)" o número fica colado no nome.
-  const nome = (n) => new RegExp(`(?<![a-z])${n}(?![a-z])`, "gi");
+  // (?![a-z\d]): "log10(x)" digitado por extenso não vira "log1010"
+  const nome = (n) => new RegExp(`(?<![a-z])${n}(?![a-z\\d])`, "gi");
   s = s.replace(/(?<![a-z])(sen|sin|cos|tg|tan|ln|log|sqrt|exp)\s*x(?![a-z(])/gi, "$1(x)");
   s = s.replace(nome("sen"), "sin").replace(nome("tg"), "tan").replace(nome("ln"), "LN__").replace(nome("log"), "log10").replace(/LN__/g, "log");
   return s;
@@ -100,6 +103,8 @@ export function criarLivre(math) {
     try { node = P(expr); } catch { return { ok: false, erro: "Não entendi a função: confira os parênteses e os operadores (ex.: 2*x^3 − sen(x))." }; }
     const estranhas = variaveis(node).map((n) => n.name).filter((n) => !["x", "e", "pi"].includes(n));
     if (estranhas.length) return { ok: false, erro: `Use só a variável x (encontrei "${estranhas[0]}").` };
+    const porZero = node.filter((n) => n.isOperatorNode && n.op === "/" && !temX(n.args[1])).some((n) => { try { return n.args[1].evaluate() === 0; } catch { return false; } });
+    if (porZero) return { ok: false, erro: "Divisão por zero: o denominador não pode ser 0." };
     const funcoes = node.filter((n) => n.isFunctionNode).map((n) => n.fn.name).filter((n) => !FUNCOES_OK.has(n));
     if (funcoes.length) return { ok: false, erro: `Não conheço a função "${funcoes[0]}". Use sen, cos, tg, ln, log, √, exp ou |x|.` };
     if (node.filter((n) => n.isAssignmentNode || n.isFunctionAssignmentNode).length) return { ok: false, erro: "Digite só a expressão, como x^2 + 1." };
@@ -190,7 +195,7 @@ export function criarLivre(math) {
     if (ops.some((n) => (n.op === "/" && temX(n.args[1])) || (n.op === "^" && !temX(n.args[1]) && temX(n.args[0]) && n.args[1].evaluate() < 0)))
       tipos.push(["racional", "Racional", "não existe onde o denominador zera (assíntota vertical)"]);
     if (funcs.has("sqrt") || funcs.has("cbrt") || ops.some((n) => n.op === "^" && !temX(n.args[1]) && !Number.isInteger(n.args[1].evaluate())))
-      tipos.push(["irracional", "Irracional (com raiz)", "a raiz quadrada só existe para valores ≥ 0"]);
+      tipos.push(["irracional", "Com raiz", "a raiz quadrada só existe para valores ≥ 0"]);
     if (!tipos.length) return { tipo: "outra", nome: "Outra", explicacao: "Função lida e calculada ponto a ponto." };
     if (tipos.length === 1 && tipos[0][0] === "modular") return { tipo: "modular", nome: "Modular", ...modular(analise) };
     if (tipos.length === 1) return { tipo: tipos[0][0], nome: tipos[0][1], explicacao: `Função ${tipos[0][1].toLowerCase()}: ${tipos[0][2]}.` };

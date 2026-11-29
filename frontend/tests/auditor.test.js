@@ -56,3 +56,17 @@ test("escala do gráfico não é dominada por pico perto de assíntota (1/x² co
   // pico legítimo no meio (curva em sino) também não
   assert.ok(autoRange((x) => 100 * Math.exp(-x * x), -6, 6).yMax > 100);
 });
+
+test("Impeccable 2: multiplicação implícita, divisão por zero e log10 por extenso", async () => {
+  const math = await import("mathjs");
+  const { criarLivre } = await import("../js/livre.js");
+  const L = criarLivre(math);
+  for (const [t, x, y] of [["2x(x+1)", 2, 12], ["(x+1)(x−1)", 2, 3], ["3(x+2)", 2, 12], ["x(x−3)", 2, -2], ["2,5(x+1)", 2, 7.5], ["log10(x)", 100, 2], ["log(x)", 100, 2]]) {
+    const a = L.analisar(t);
+    assert.ok(a.ok, `${t}: ${a.erro}`);
+    assert.ok(Math.abs(a.f(x) - y) < 1e-12, `${t} em ${x}`);
+  }
+  assert.match(L.analisar("x/0").erro, /Divisão por zero/);
+  assert.match(L.analisar("(x+1)/(2−2)").erro, /Divisão por zero/);
+  assert.equal(L.classificar(L.analisar("√(x − 1)")).nome, "Com raiz");
+});

@@ -128,7 +128,11 @@ h1, h2 { margin: 0; text-wrap: balance; }
 .campo .erro:empty { display: none; }
 .campo.texto { grid-column: 1 / -1; }
 .campo.texto input { font: 500 1.15rem var(--mat); }
-.campo .ajuda { margin: 4px 0 0; font-size: 0.88rem; line-height: 1.3; color: var(--tinta-3); }
+.campo .ajuda { margin: 4px 0 0; font-size: 0.95rem; line-height: 1.35; color: var(--tinta-2); }
+.simbolos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.simbolos + .ajuda { margin-top: 4px; font-size: 0.9rem; }
+.simbolo { min-width: 34px; padding: 3px 7px; border: 1px solid var(--linha-forte); border-radius: 8px; background: var(--superficie); font: 600 0.95rem var(--mat); color: var(--tinta); cursor: pointer; }
+.simbolo:hover { border-color: var(--acento); background: var(--acento-suave); }
 .campos:empty { align-self: center; }
 .campos:empty::before { content: "Este caso não precisa de valores: é só calcular."; color: var(--tinta-2); font-size: 1rem; }
 .botao-calcular {
@@ -145,9 +149,11 @@ h1, h2 { margin: 0; text-wrap: balance; }
   grid-area: visor; padding: 18px 26px 20px; background: var(--visor); border-color: var(--visor); color: var(--visor-tinta);
   min-width: 0;
 }
-.visor-tipo { margin: 0 0 6px; font: 700 1.15rem var(--sans); color: var(--visor-acento); letter-spacing: 0.01em; }
+.visor-tipo { margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-visor { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font: 700 clamp(1.25rem, 1.7vw, 1.55rem) var(--sans); color: var(--visor-tinta); }
+.chip-visor small { font: 600 0.72em var(--sans); color: var(--visor-acento); text-transform: uppercase; letter-spacing: 0.04em; }
 .visor-tipo:empty { display: none; }
-.lista-opcoes:has(.tipo) { grid-template-columns: 1fr 1fr; gap: 5px; }
+.lista-opcoes:has(.tipo) { grid-template-columns: 1fr 1fr; gap: 4px; }
 .lista-opcoes:has(.exemplo) { grid-template-columns: 1fr; gap: 5px; }
 .exemplo {
   display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 12px; text-align: left; cursor: pointer;
@@ -158,7 +164,7 @@ h1, h2 { margin: 0; text-wrap: balance; }
 .exemplo small { font: 400 0.85rem var(--sans); color: var(--tinta-2); text-align: right; }
 .exemplo:hover { border-color: var(--acento); background: var(--acento-suave); }
 .tipo {
-  position: relative; display: grid; gap: 0; padding: 4px 10px; text-align: left; cursor: pointer; line-height: 1.25;
+  position: relative; display: grid; gap: 0; padding: 3px 10px; text-align: left; cursor: pointer; line-height: 1.22;
   border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie);
   font: 600 0.95rem var(--sans); color: var(--tinta); transition: border-color var(--rapido), background-color var(--rapido);
 }
@@ -166,13 +172,14 @@ h1, h2 { margin: 0; text-wrap: balance; }
 .tipo:hover { border-color: var(--acento); }
 .tipo.ativo { background: var(--acento-suave); border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
 .tipo.ativo::after { content: ""; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--acento); }
-.visor-expressao { margin: 0; font-size: 1.6rem; color: var(--visor-tinta-2); overflow-wrap: anywhere; }
+.visor-expressao { margin: 0; font-size: 1.6rem; color: var(--visor-tinta); opacity: 0.85; overflow-wrap: anywhere; }
 .visor-resultado { margin: 4px 0 0; display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .visor-resultado .igual { font: 400 2.4rem var(--mat); color: var(--visor-acento); }
 .visor-resultado output { font: 700 clamp(2.6rem, 4.6vw, 4.2rem)/1.05 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .visor-resultado output.texto { font-size: clamp(2rem, 3.4vw, 3rem); }
 .visor-fala { margin: 10px 0 0; display: flex; align-items: baseline; gap: 10px; color: var(--visor-tinta-2); font-size: 1.12rem; max-width: 62ch; }
 /* dica do assunto: rodapé da coluna "Como foi calculado" */
+.detalhes:has(.tabela table) .dica { display: none; }
 .dica { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--linha); display: grid; gap: 4px; }
 .dica-rotulo { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--acento-forte); }
 .dica-texto { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--tinta); }
@@ -180,7 +187,8 @@ h1, h2 { margin: 0; text-wrap: balance; }
 .dica-proxima:hover { text-decoration-thickness: 2px; }
 .visor-nota { min-width: 0; }
 .visor-cena { margin: 6px 0 0; min-height: 1.4em; color: var(--visor-acento); font-size: 1rem; font-variant-numeric: tabular-nums; }
-.fonte-contas { margin: 4px 0 0; color: var(--visor-tinta-2); font-size: 0.85rem; }
+.fonte-contas { margin: 0; color: var(--tinta-2); font-size: 0.85rem; }
+.visor.parado .visor-resultado output, .visor.parado .visor-expressao, .visor.parado .visor-tipo { opacity: 0.35; transition: opacity 200ms; }
 .visor.com-erro .visor-resultado output { color: var(--visor-acento); }
 
 /* ── gráfico */
@@ -235,7 +243,11 @@ html.montando .painel { overflow: visible; }
   .valores { margin-top: 4px; order: 1; }
   .opcoes { order: 2; }
   .visor, .grafico, .detalhes { scroll-margin-top: 150px; }
-  .botao-anim { margin-left: 0; padding: 6px 10px; }
+  .botao-anim { margin-left: auto; padding: 6px 10px; }
+  .botao-anim span { display: none; }
+  .topo { position: static; flex-wrap: wrap; }
+  .marca { flex: 1; }
+  .abas { order: 3; }
 }
 html[data-animacoes="off"] *, html[data-animacoes="off"] *::before, html[data-animacoes="off"] *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 
@@ -304,5 +316,5 @@ html[data-animacoes="off"] *, html[data-animacoes="off"] *::before, html[data-an
 /* gráfico interativo: mira por padrão, mãozinha nas alças, "pegando" ao arrastar */
 .grafico canvas { cursor: crosshair; touch-action: none; }
 .grafico canvas.arrastando { cursor: grabbing !important; }
-.legenda-grafico.arrastavel::after { content: "Arraste o ponto ou as bordas no gráfico"; margin-left: auto; color: var(--tinta-3); font-size: 0.92rem; }
+.legenda-grafico.arrastavel::after { content: attr(data-arrastar); margin-left: auto; color: var(--tinta-3); font-size: 0.92rem; }
 
