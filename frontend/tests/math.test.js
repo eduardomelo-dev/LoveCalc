@@ -1,3 +1,4 @@
+// Contas de math.js: funções, limites, derivadas, integrais e leitura dos números digitados.
 import test from "node:test";
 import assert from "node:assert/strict";
 

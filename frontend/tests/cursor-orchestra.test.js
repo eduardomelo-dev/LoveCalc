@@ -1,3 +1,4 @@
+// Trajetórias dos cursores (cursor-path.js): rotas, curvas de Bézier e tempos, sem WebGL.
 import test from "node:test";
 import assert from "node:assert/strict";
 

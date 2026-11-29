@@ -118,4 +118,4 @@ cd backend && npm install && npm start          # API em http://localhost:3000
 cd frontend && python -m http.server 4173       # abra http://localhost:4173
 ```
 
-O código está em [github.com/eduardomelo-dev/LoveCalc](https://github.com/eduardomelo-dev/LoveCalc), sob licença MIT.
+O código está em [github.com/eduardomelo-dev/doce-amor](https://github.com/eduardomelo-dev/doce-amor), sob licença MIT.

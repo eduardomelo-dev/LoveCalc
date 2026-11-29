@@ -1,3 +1,8 @@
+// Tela da calculadora (o único arquivo que mexe no DOM).
+// Fluxo: o usuário digita a f(x) e os valores → calcular() valida os campos → fazerConta() faz a conta
+// (livre.js para a função digitada; API ou math.js para as funções prontas de reserva) → o módulo da aba
+// (MODULOS / TELAS_LIVRES) transforma o resultado no que aparece na tela: visor, passos, dados, tabela,
+// gráfico e legenda → animarGrafico() desenha com graph.js. Mapa completo em docs/ARQUITETURA.md.
 import {
   FUNCOES, calculateFunction, tabelaFuncao, LIMITES, DERIVADAS, calcularDerivada, INTEGRAIS, calcularIntegral, lerNumero, formatNumber,
 } from "./math.js";
@@ -11,12 +16,14 @@ const $ = (s) => document.querySelector(s);
 const fmt = formatNumber;
 
 // ───────── zonas que cada função mostra no gráfico (além da curva, do ponto e das guias até os eixos)
+/** Zonas extras do gráfico de cada função pronta (vértice, assíntota, triângulo da inclinação). */
 const ZONAS_FUNCAO = {
   linear: (x, y) => ({ inclinacao: { x0: x, y0: y, m: 3 } }),
   quadratic: () => ({ marcas: [{ x: 50, y: 100, rotulo: "vértice (50; 100)" }] }),
   absolute: () => ({ marcas: [{ x: 50, y: 100, rotulo: "bico (50; 100)" }] }),
   exponential: () => ({ assintotasH: [{ y: 100, rotulo: "y = 100 (nunca chega)" }] }),
 };
+/** Itens extras da legenda das funções prontas. */
 const LEGENDA_FUNCAO = {
   linear: [["tangente", "anda 1, sobe 3"]],
   exponential: [["tangente", "assíntota y = 100"]],
@@ -28,6 +35,11 @@ const LEGENDA_AREA = (a, b) => (b < a
   : [["area", "área acima do eixo (+)"], ["areaNeg", "área abaixo do eixo (−)"]]);
 
 // ───────── cada aba: opções, campos e a conta (tudo o que aparece na tela sai daqui)
+/**
+ * Uma entrada por aba. Cada módulo tem título, descrição, opções, `campos(opcao)` (o que pedir ao usuário)
+ * e `calcular(opcao, valores, conta)`, que devolve o objeto que a tela mostra (ver docs/ARQUITETURA.md).
+ * Com o math.js carregado, as opções viram só "Função livre" (veja o laço no fim de TELAS_LIVRES).
+ */
 const MODULOS = {
   funcoes: {
     titulo: "Funções", descricao: "Escolha o tipo, informe x e veja a saída, a tabela e o gráfico.", legenda: "Tipo de função",
@@ -130,24 +142,30 @@ const MODULOS = {
 };
 
 // ───────── função livre: a pessoa digita f(x); o livre.js identifica o tipo e a regra (conta sempre no navegador)
+/** Leitor da função digitada (livre.js), ou null se o math.js não carregou (aí ficam as funções prontas). */
 const LIVRE = globalThis.math ? criarLivre(globalThis.math) : null;
 const AJUDA_LIVRE = "Como na lousa: 2x(x + 1), sen(2x), |x − 1|";
 // botões que inserem o símbolo onde está o cursor (² e √ são difíceis de digitar no notebook)
 const SIMBOLOS = [["x²", "x²"], ["xⁿ", "^"], ["√", "√("], ["| |", "|"], ["sen", "sen("], ["ln", "ln("], ["eˣ", "e^("]];
+/** Campo de texto da função f(x), com o exemplo que aparece ao abrir a aba. */
 const campoFx = (padrao) => ({ id: "fx", tipo: "texto", rotulo: "f(x) =", nome: "a função", padrao });
+/** Campos de cada aba no modo função livre: a f(x) e os números (x, a, x₀ ou a e b). */
 const CAMPOS_LIVRES = {
   funcoes: [campoFx("x^2 − 4x + 3"), { id: "x", rotulo: "Valor de x", nome: "o valor de x", padrao: "1", min: -1000, max: 1000 }],
   limites: [campoFx("sen(x)/x"), { id: "a", rotulo: "x tende a (a)", nome: "o valor de a", padrao: "0", min: -1000, max: 1000 }],
   derivadas: [campoFx("x²·sen(x)"), { id: "x", rotulo: "Ponto x₀", nome: "o ponto x₀", padrao: "1", min: -1000, max: 1000 }],
   integrais: [campoFx("3x² − 2x + 1"), { id: "a", rotulo: "De a", nome: "o início a", padrao: "0", min: -1000, max: 1000 }, { id: "b", rotulo: "Até b", nome: "o fim b", padrao: "2", min: -1000, max: 1000 }],
 };
+/** Contas da função livre por aba (sempre no navegador). */
 const CONTAS_LIVRES = {
   funcoes: (v) => ({ ok: true, y: v.fx.f(v.x), tabela: [-2, -1, 0, 1, 2].map((k) => ({ x: v.x + k, y: v.fx.f(v.x + k) })), tipo: LIVRE.classificar(v.fx) }),
   limites: (v) => LIVRE.limite(v.fx, v.a),
   derivadas: (v) => LIVRE.derivar(v.fx, v.x),
   integrais: (v) => LIVRE.integrar(v.fx, v.a, v.b),
 };
+/** Número formatado, ou "não existe" quando a conta não dá um número real. */
 const valorOu = (y, casas = 4) => (Number.isFinite(y) ? fmt(y, casas) : "não existe");
+/** Para cada aba, transforma a conta da função livre no que a tela mostra (mesmo formato de MODULOS.calcular). */
 const TELAS_LIVRES = {
   funcoes(v, c) {
     const A = v.fx, x = v.x, y = c.y, t = c.tipo;
@@ -265,6 +283,7 @@ if (LIVRE) for (const [aba, M] of Object.entries(MODULOS)) {
 }
 
 // ───────── contas: no servidor (api.js) quando ele está no ar; senão aqui mesmo, com math.js
+/** Contas das funções prontas feitas no navegador (math.js), usadas quando a API não está no ar. */
 const CONTAS_LOCAIS = {
   funcoes: (id, v) => ({ ok: true, y: calculateFunction(id, v.x), tabela: tabelaFuncao(id, v.x) }),
   limites: (id, v) => LIMITES[id].calcular(v.a ?? 5),
@@ -272,6 +291,10 @@ const CONTAS_LOCAIS = {
   integrais: (id, v) => calcularIntegral(id, v.a, v.b),
 };
 let servidor = false;
+/**
+ * Faz a conta da aba: função livre no navegador; funções prontas na API (se estiver no ar e não estiver
+ * arrastando) ou no math.js. Se a API falhar no meio, passa a usar o math.js e avisa na tela.
+ */
 async function fazerConta(aba, id, v, arrastando) {
   if (id === "livre") return CONTAS_LIVRES[aba](v);
   // arrastando, a conta fica no navegador para o ponto acompanhar o mouse sem atraso
@@ -280,6 +303,7 @@ async function fazerConta(aba, id, v, arrastando) {
   }
   return CONTAS_LOCAIS[aba](id, v);
 }
+/** Escreve de onde veio a conta (função livre, servidor ou navegador) no rodapé de "Como foi calculado". */
 function mostrarFonte(livre = opcaoAtual?.() === "livre") {
   const el = $("#fonte-contas");
   if (el) el.textContent = livre ? "Função livre: lida e calculada no navegador (math.js)" : servidor ? "Contas feitas no servidor (API)" : "Contas feitas no navegador";
@@ -295,6 +319,7 @@ let ultimo = null, ultimaAba = null;
 
 // ───────── dica do assunto no canto do visor (uma por vez; avança ao trocar de aba ou no botão)
 const dicaIdx = {};
+/** Mostra a próxima dica do assunto da aba (rodízio). */
 function mostrarDica() {
   const lista = DICAS[estado.aba];
   if (!lista?.length) return;
@@ -304,6 +329,7 @@ function mostrarDica() {
 }
 $("#dica-proxima").addEventListener("click", mostrarDica);
 
+/** Cores do gráfico lidas das variáveis CSS (uma por papel: curva, reta, área +, área −, lados…). */
 function cores() {
   const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
   // uma cor por papel, com luminâncias diferentes (lê no projetor e para daltônicos)
@@ -316,17 +342,21 @@ function cores() {
     chip: v("--tinta"), chipTexto: v("--superficie"), chipClaro: "#ffffff",
   };
 }
+/** Cor do tracinho de cada item da legenda do gráfico. */
 const COR_LEGENDA = { secante: "var(--g-secante)", curva: "var(--g-curva)", tangente: "var(--g-reta)", ponto: "var(--tinta)", area: "var(--g-area-pos-forte)", areaNeg: "var(--g-area-neg-forte)", buraco: "var(--g-curva)", esquerda: "var(--g-esquerda)", direita: "var(--g-direita)" };
 
+/** Opção escolhida na aba atual (na função livre, sempre "livre"). */
 function opcaoAtual() {
   const M = MODULOS[estado.aba];
   return estado.opcao[estado.aba] ?? M.opcoes[0].id;
 }
+/** Valores digitados de uma aba/opção, guardados para voltar a eles ao trocar de aba. */
 function valoresDe(chave, campos) {
   estado.valores[chave] ??= Object.fromEntries(campos.map((c) => [c.id, c.padrao]));
   return estado.valores[chave];
 }
 
+/** Monta a coluna da esquerda da aba: título, descrição, tipos (Funções) ou exemplos (outras abas) e campos. */
 function montarAba() {
   const M = MODULOS[estado.aba], op = opcaoAtual();
   $("#titulo-modulo").textContent = M.titulo;
@@ -353,6 +383,7 @@ function montarAba() {
   montarCampos();
 }
 
+/** Desenha os campos da opção atual (f(x) com botões de símbolo, e os números) e calcula. */
 function montarCampos() {
   const M = MODULOS[estado.aba], op = opcaoAtual(), campos = M.campos(op), chave = `${estado.aba}:${op}`, vals = valoresDe(chave, campos);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -368,6 +399,11 @@ function montarCampos() {
 }
 
 let pedido = 0, esperaErro = 0;
+/**
+ * Lê e valida os campos, faz a conta e atualiza toda a tela.
+ * `piscar`: veio do botão Calcular (repete a cena do gráfico); `arrastando`: veio do arrasto no gráfico.
+ * Respostas atrasadas são descartadas (contador `pedido`); erro de digitação espera 350 ms para não piscar.
+ */
 async function calcular({ piscar = false, arrastando = false } = {}) {
   const meu = ++pedido;
   const M = MODULOS[estado.aba], op = opcaoAtual(), campos = M.campos(op), chave = `${estado.aba}:${op}`, vals = valoresDe(chave, campos);
@@ -430,7 +466,9 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
 
 // ───────── visor: o número "roda" até o novo resultado (como um marcador)
 let contagem = 0;
+/** Interrompe a contagem animada do número do visor. */
 function pararContagem() { cancelAnimationFrame(contagem); }
+/** Mostra o resultado no visor; com animações ligadas, o número "roda" até o valor novo. */
 function mostrarValor(R, anterior, arrastando = false) {
   const out = $("#visor-valor");
   pararContagem();
@@ -497,6 +535,10 @@ function quadroCena(cena, c) {
   return { g: {} };
 }
 
+/**
+ * Anima o gráfico. Modos: "revelar" (a curva se escreve e vem a cena), "transformar" (a curva antiga
+ * escorrega até a nova), "arrastar" (curto, segue o mouse) e "cena" (só repete a cena didática).
+ */
 function animarGrafico(anterior, modo) {
   cancelAnimationFrame(quadroGrafico);
   const R = ultimo, novo = R?.grafico, nota = $("#visor-cena");
@@ -542,9 +584,11 @@ function animarGrafico(anterior, modo) {
   quadroGrafico = requestAnimationFrame(quadro);
 }
 
+/** Desenha um quadro do gráfico com as cores e a fonte da página. */
 function desenharQuadro(g) {
   drawGraph($("#grafico"), { ...g, mira, alcas: Boolean(ultimo?.arrastar), cores: cores(), fonte: getComputedStyle(document.body).fontFamily });
 }
+/** Desenha o gráfico parado no estado final (sem animação). */
 function desenhar() {
   const canvas = $("#grafico");
   if (!ultimo?.grafico) { canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height); return; }
@@ -552,6 +596,7 @@ function desenhar() {
 }
 
 // ───────── abas: a pílula escura desliza até a aba escolhida
+/** Leva a pílula escura das abas até a aba escolhida. */
 function moverIndicador(instantaneo = false) {
   const nav = $(".abas"), ind = $(".abas-indicador"), sel = nav.querySelector('[aria-selected="true"]');
   if (!ind || !sel) return;
@@ -562,6 +607,7 @@ function moverIndicador(instantaneo = false) {
   if (instantaneo) { void ind.offsetWidth; ind.style.transition = ""; }
 }
 
+/** Troca de aba (clique, teclas 1-4, setas ou #aba no endereço) e atualiza o endereço. */
 function trocarAba(aba, { foco = false } = {}) {
   if (aba === estado.aba && !foco) return;
   estado.aba = aba;
@@ -584,8 +630,18 @@ $(".abas").addEventListener("keydown", (e) => {
   const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (d) { e.preventDefault(); trocarAba(abas[(i + d + abas.length) % abas.length].dataset.aba, { foco: true }); }
 });
+// ───────── no app desktop (Tauri), o botão do GitHub abre o navegador padrão em vez de uma janela dentro do app
+const tauri = globalThis.__TAURI__;
+if (tauri?.core) {
+  $(".botao-github")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    tauri.core.invoke("plugin:opener|open_url", { url: e.currentTarget.href }).catch(() => { location.href = e.currentTarget.href; });
+  });
+}
+
 // ───────── modo telão: só a função, o resultado e o gráfico, grandes (tecla F liga e desliga; Esc sai)
 const botaoTelao = $("#botao-telao");
+/** Liga ou desliga o modo telão (tecla F): só a função, o visor e o gráfico, grandes. */
 function aplicarTelao(ligado) {
   document.documentElement.dataset.telao = ligado ? "on" : "off";
   botaoTelao.setAttribute("aria-pressed", String(ligado));
@@ -639,8 +695,11 @@ addEventListener("resize", () => { cancelAnimationFrame(pendente); pendente = re
 // ───────── gráfico interativo: mira com (x; f(x)) sob o mouse e arrastar o ponto, o buraco ou as bordas a e b
 const tela = $("#grafico");
 let arrasto = null;
+/** Converte a posição do mouse no x do gráfico. */
 const xDoMouse = (e) => { const m = tela.__mapa, r = tela.getBoundingClientRect(); return m ? m.xDe(e.clientX - r.left) : null; };
+/** Converte um x do gráfico em pixels na tela. */
 const pxDe = (x) => tela.__mapa?.X(x);
+/** Qual alça do gráfico está perto do mouse (o ponto, o buraco ou uma das bordas a e b) e a que distância. */
 function alvoPerto(e) {
   const A = ultimo?.arrastar, G = ultimo?.grafico;
   if (!A || !G || !tela.__mapa) return null;
@@ -655,6 +714,7 @@ function alvoPerto(e) {
   const xAlvo = A.alvo === "buraco" ? G.holes[0].x : G.points[0].x;
   return { campo: A.campos[0], dist: Math.abs(pxDe(xAlvo) - mx) };
 }
+/** Arrastando: transforma a posição do mouse no novo valor do campo e recalcula. */
 function aplicarArrasto(e) {
   const x = xDoMouse(e); if (x == null) return;
   const M = MODULOS[estado.aba], campo = M.campos(opcaoAtual()).find((c) => c.id === arrasto.campo);
@@ -680,6 +740,7 @@ tela.addEventListener("pointermove", (e) => {
   mira = { x: xDoMouse(e) };
   if (!quadroGrafico) desenhar();
 });
+/** Ao soltar o arrasto: recalcula (agora na API, se estiver no ar) e repete a cascata dos detalhes. */
 const soltar = () => {
   if (!arrasto) return;
   arrasto = null; tela.classList.remove("arrastando");
@@ -691,6 +752,7 @@ tela.addEventListener("pointercancel", soltar);
 tela.addEventListener("pointerleave", () => { if (arrasto) return; mira = null; if (!quadroGrafico) desenhar(); });
 
 const botaoAnim = $("#botao-animacoes");
+/** Liga ou desliga todas as animações (cursores, gráfico, visor) pelo botão Animações. */
 function aplicarAnimacoes(ligadas) {
   document.documentElement.dataset.animacoes = ligadas ? "on" : "off";
   botaoAnim.setAttribute("aria-pressed", String(ligadas));

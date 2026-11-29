@@ -1,3 +1,4 @@
+// Ajudas do gráfico (graph.js): amostragem da curva, escala automática e passo da grade.
 import test from "node:test";
 import assert from "node:assert/strict";
 

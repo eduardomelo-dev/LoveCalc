@@ -1,4 +1,4 @@
-# LoveCalc: documentação do código
+# Doce Amor (LoveCalc): documentação do código
 
 Este documento explica como o código do LoveCalc está organizado, como os dados andam entre o front-end e o
 back-end, e onde mexer para acrescentar ou mudar alguma coisa. Para rodar o projeto, veja o [README](../README.md).
@@ -12,15 +12,22 @@ navegador (frontend/)                                   servidor (backend/)
 │                                      │  fetch JSON   │ src/app.js      (Express)    │
 │ js/app.js  ── telas, eventos, cenas ─┼──────────────▶│ src/rotas/*.js  (HTTP)       │
 │   │                                  │◀──────────────┼ src/calculos/*.js (contas)   │
-│   ├── js/api.js   (chamadas à API)   │               │ src/validacao.js             │
-│   ├── js/math.js  (contas locais)    │               └──────────────────────────────┘
+│   ├── js/livre.js (função digitada,  │               │ src/validacao.js             │
+│   │     usa vendor/mathjs)           │               └──────────────────────────────┘
+│   ├── js/api.js   (chamadas à API)   │
+│   ├── js/math.js  (contas locais)    │       app desktop (desktop/): Rust + Tauri abre
+│   │                                  │       uma janela WebView2 com estes mesmos arquivos
 │   ├── js/graph.js (plano cartesiano) │
 │   ├── js/cursor-orchestra.js + cursor-path.js (cursores 3D da abertura)
 │   └── js/dicas.js (dicas de cada aba)│
 └──────────────────────────────────────┘
 ```
 
-As contas existem nos dois lados, com as **mesmas fórmulas e os mesmos textos**. O front pergunta ao servidor
+Com o math.js carregado, **cada aba é "digite a sua f(x)"**: a conta é feita no navegador pelo `livre.js`, que
+identifica o tipo da função, a regra de derivação ou integração e o caso do limite. As funções prontas antigas
+(`math.js` e a API) ficam de reserva, caso o math.js não carregue.
+
+As funções prontas existem nos dois lados, com as **mesmas fórmulas e os mesmos textos**. O front pergunta ao servidor
 quando ele está no ar e faz as contas sozinho quando não está. Assim a calculadora nunca para no meio da
 apresentação.
 
@@ -37,7 +44,12 @@ apresentação.
 | `CONTAS_LOCAIS` / `fazerConta` | Decide de onde vem a conta: `CONTAS_API` (servidor) ou `math.js` (navegador). Se a API falhar, volta para o local e avisa no visor. |
 | `calcular()` | Lê e valida os campos, pede a conta, descarta respostas atrasadas (contador `pedido`) e desenha o resultado. |
 | `animarGrafico()` / `quadroCena()` | Animações do gráfico e as três cenas didáticas: pontos se aproximando do limite, secante virando tangente e retângulos de Riemann. A narração da cena vai para `#visor-cena`, uma linha própria que não apaga a explicação. |
-| eventos | Abas (clique, setas, teclas 1-4), opções, campos, arrastar no gráfico, botão Animações. |
+| `LIVRE`, `CAMPOS_LIVRES`, `CONTAS_LIVRES`, `TELAS_LIVRES` | A função livre: campos (f(x) e números), contas (livre.js) e a tela de cada aba. Um laço no fim troca as opções de cada módulo por "Função livre". |
+| `linhaTipo()` | Os chips do visor: "Tipo" e "Regra" (derivadas, integrais) ou "Caso" (limites). |
+| `TIPOS` / `EXEMPLOS` | Coluna da esquerda: na aba Funções, o painel de tipos que acende o tipo identificado; nas outras, exemplos de um clique. |
+| `SIMBOLOS` | Botões que inserem x², √, \|x\|, sen, ln e eˣ onde está o cursor. |
+| `aplicarTelao()` | Modo telão (tecla F, botão ou `?telao`): só a barra da função, o visor e o gráfico, grandes. |
+| eventos | Abas (clique, setas, teclas 1-4 e `#aba` no endereço, que acompanha a aba), exemplos, símbolos, campos, arrastar no gráfico, botões Telão, Animações e GitHub (no app desktop, abre o navegador). |
 
 O objeto que `calcular(id, valores, conta)` devolve é o "contrato" interno da tela:
 
@@ -145,6 +157,22 @@ O contrato completo (entrada e saída de cada rota) está em [`backend/README.md
 | Estrutura do back, `/api/saude`, funções, limites, validação e testes | `toiin` (PR #1) |
 | Derivadas e integrais no back | `Andre-Ember` |
 
+## Aplicativo desktop (`desktop/`)
+
+O mesmo front-end empacotado como programa do Windows com [Tauri 2](https://tauri.app):
+
+| Arquivo | Papel |
+|---|---|
+| `copiar-front.mjs` | Antes de compilar, copia do `frontend/` só o que roda (`index.html`, `styles.css`, `js/`, `assets/`, `vendor/`) para `desktop/dist/`. |
+| `src-tauri/src/main.rs` | Programa em Rust: abre a janela com a página embutida e registra o plugin `opener`. |
+| `src-tauri/tauri.conf.json` | Nome, versão, janela e instaladores (NSIS pt-BR por usuário e MSI). |
+| `src-tauri/capabilities/default.json` | Permissões: a página só pode pedir para abrir o endereço do repositório. |
+| `src-tauri/Cargo.toml` | Dependências Rust com versões fixas e perfil de release otimizado para tamanho. |
+
+No app, `app.js` detecta `window.__TAURI__` e faz o botão do GitHub abrir o navegador padrão. Como não há
+servidor, a API não responde e tudo roda no navegador embutido. Para compilar e publicar, veja
+[`desktop/README.md`](../desktop/README.md).
+
 ## Testes
 
 | Onde | Comando | O que cobre |
@@ -152,7 +180,8 @@ O contrato completo (entrada e saída de cada rota) está em [`backend/README.md
 | `frontend/tests/` (math, graph, cursores) | `cd frontend && npm install && npm test` | Contas, gráfico (`sample`, `autoRange`, `niceStep`) e trajetórias dos cursores. |
 | `frontend/tests/livre.test.js` | idem | Função livre: leitura em português, tipo, regra, derivada contra Richardson, primitiva derivada de volta, integral contra Gauss-Legendre, limites e 400 expressões aleatórias. |
 | `frontend/tests/professor.test.js` | idem | A lista clássica de Cálculo I (limites notáveis, derivadas, integrais e tipos) com o gabarito. |
-| `frontend/tests/auditor.test.js` | idem | Os erros que o agente `auditor-calculo` achou, para não voltarem. |
+| `frontend/tests/auditor.test.js` | idem | Os erros que o agente `auditor-calculo` e as revisões Impeccable acharam, para não voltarem. |
+| `.claude/agents/auditor-calculo.md` | no Claude Code | Agente professor de Cálculo que confere fórmulas e testa o sistema; entrega um relatório. |
 | `backend/tests/api.test.js` | `cd backend && npm test` | Rotas, erros 400/422 e CORS. |
 | `backend/tests/paridade.test.js` e `derivadas-integrais.test.js` | idem | Mesmos números do front em vários pontos. |
 | `backend/tests/extremos.test.js` | idem | Mais de 560 conferências com valores de −1000 a 1000, minúsculos, zero, −0, colados no polo e intervalos invertidos, além da conferência numérica em intervalos longos. |

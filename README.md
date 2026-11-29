@@ -11,10 +11,17 @@ Engenharia de Software.
 |---|---|---|
 | [`frontend/`](frontend/) | A calculadora: HTML, CSS e JavaScript puros, com testes | ✅ pronta |
 | [`backend/`](backend/) | API em Node.js + Express que faz as contas (contrato no README da pasta) | ✅ pronta |
+| [`desktop/`](desktop/) | Aplicativo desktop em Rust (Tauri) com instalador para Windows | ✅ pronto |
 | [`docs/`](docs/) | [Documentação do código](docs/ARQUITETURA.md) e [artigo sobre o projeto](docs/artigo.md) | |
 
 O front usa a API quando ela está no ar e, se não estiver, calcula sozinho com as mesmas fórmulas
 (`frontend/js/math.js`). O visor mostra de onde veio a conta.
+
+## Baixar o aplicativo (Windows)
+
+Para usar sem instalar nada de programação, baixe o instalador na página de
+[**Releases**](https://github.com/eduardomelo-dev/doce-amor/releases/latest) (`LoveCalc_…_x64-setup.exe`).
+É um app desktop em **Rust + Tauri**, que funciona sem internet. Detalhes e como compilar em [`desktop/`](desktop/).
 
 ## Rodar
 

@@ -29,7 +29,7 @@
 ## Prompts seguintes (mesma conversa)
 
 1. "o repositorio esta no meu git, vc tem acesso ao meu github" (a pasta aberta no VS Code não era o repositório).
-2. "https://github.com/eduardomelo-dev/LoveCalc" (o repositório foi clonado a partir desse link).
+2. "https://github.com/eduardomelo-dev/doce-amor" (o repositório foi clonado a partir desse link).
 
 ## Resumo do que foi feito
 

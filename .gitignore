@@ -10,3 +10,8 @@ __pycache__/
 
 # arquivos de trabalho do Impeccable
 .impeccable/live/
+
+# app desktop (Tauri): gerados na compilação
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/

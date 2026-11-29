@@ -10,13 +10,16 @@ const PEGAR = 0.35, SOLTAR = 0.35, PAUSA = 0.3;
 // Preferência explícita da pessoa (botão "Animações"). Padrão: ligado, mesmo com os
 // efeitos de animação do sistema desligados, porque as animações fazem parte da apresentação.
 const CHAVE = "doce-amor:animacoes";
+/** Animações ligadas? Lembra a escolha do botão; ligadas por padrão (o Windows do dono desliga os efeitos). */
 export function animacoesLigadas() {
   try { return localStorage.getItem(CHAVE) !== "off"; } catch { return true; }
 }
+/** Guarda a escolha do botão Animações. */
 export function definirAnimacoes(ligado) {
   try { localStorage.setItem(CHAVE, ligado ? "on" : "off"); } catch { /* sem armazenamento: vale só nesta aba */ }
 }
 
+/** Pode mostrar os cursores 3D? Só com animações ligadas, mouse e tela grande. */
 export function cursorsAllowed() {
   return canPlayCursorOrchestra({
     reducedMotion: !animacoesLigadas(),
@@ -27,6 +30,7 @@ export function cursorsAllowed() {
 
 // ───────── seta comum de sistema (branca, borda preta, ponta na origem)
 const SETA = [[0, 0], [0, -17], [4, -13], [7, -20], [10, -19], [7, -12], [12, -12]];
+/** Forma da seta do cursor (desenhada como polígono do Three.js). */
 function setaForma() {
   const s = new THREE.Shape();
   s.moveTo(...SETA[0]); SETA.slice(1).forEach((p) => s.lineTo(...p)); s.closePath();
@@ -34,22 +38,26 @@ function setaForma() {
 }
 
 // bloco preso na seta: segue o deslocamento sem transição e fica por cima dos outros
+/** Move um bloco da tela junto com o cursor que o carrega. */
 function arrastarPeca(peca, dx, dy, opacidade) {
   peca.classList.remove("peca-pendente");
   Object.assign(peca.style, { transition: "none", zIndex: "40", transform: `translate(${dx}px, ${dy}px)`, opacity: String(opacidade) });
 }
+/** Larga o bloco no lugar certo e tira os estilos do arrasto. */
 function soltarPeca(peca) {
   peca.classList.remove("peca-pendente");
   if (!peca.style.transform && !peca.style.opacity) return;
   Object.assign(peca.style, { transition: "", zIndex: "", transform: "", opacity: "" });
 }
 
+/** Os cursores que montam a tela na abertura: cada um busca um bloco na lateral e o arrasta até o lugar. */
 export class CursorOrchestra {
   constructor() {
     this.ativo = null;
     this.canvas = null;
   }
 
+  /** Cria a cena Three.js (câmera ortográfica do tamanho da janela); devolve false se não houver WebGL. */
   #montarCena() {
     if (this.renderer) return true;
     try {
@@ -78,6 +86,7 @@ export class CursorOrchestra {
     return true;
   }
 
+  /** Ajusta a cena ao tamanho atual da janela. */
   #ajustarTamanho() {
     const W = innerWidth, H = innerHeight;
     this.renderer.setSize(W, H, false);
@@ -152,6 +161,7 @@ export class CursorOrchestra {
     this.ativo.quadro = requestAnimationFrame(quadro);
   }
 
+  /** Posiciona um cursor no instante t do roteiro dele e arrasta o bloco que ele carrega. */
   #posar(cu, roteiro, t, pecas) {
     const passo = roteiro.find((p) => t < p.t1) ?? roteiro.at(-1);
     if (t < roteiro[0].t0) { cu.seta.visible = false; return; }
@@ -177,6 +187,7 @@ export class CursorOrchestra {
     cu.seta.scale.setScalar(1 - pressao * 0.12); // segurando: afunda de leve
   }
 
+  /** Mostra um bloco com um surgimento curto (usado quando não há cursores). */
   #revelar(peca, ponto, atraso) {
     const r = peca.getBoundingClientRect();
     const origem = ponto ? `${ponto.x - r.left}px ${ponto.y - r.top}px` : "50% 0%";

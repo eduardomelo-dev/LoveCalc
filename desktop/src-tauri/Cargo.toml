@@ -1,0 +1,25 @@
+[package]
+name = "lovecalc"
+version = "1.0.0"
+description = "LoveCalc (Doce Amor): calculadora didática de Cálculo Diferencial e Integral"
+authors = ["Eduardo Melo", "Layza", "toiin", "Andre-Ember"]
+license = "MIT"
+repository = "https://github.com/eduardomelo-dev/doce-amor"
+edition = "2021"
+rust-version = "1.80"
+
+[build-dependencies]
+# versões fixas, todas com pelo menos duas semanas de publicação
+tauri-build = { version = "=2.7.4", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.5", features = [] }
+tauri-plugin-opener = "=2.7.2"
+
+[profile.release]
+# instalador pequeno: otimiza para tamanho e tira símbolos de depuração
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
