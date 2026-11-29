@@ -7,3 +7,6 @@ Thumbs.db
 .env.*
 __pycache__/
 .venv/
+
+# arquivos de trabalho do Impeccable
+.impeccable/live/
