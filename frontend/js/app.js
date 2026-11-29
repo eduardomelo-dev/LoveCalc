@@ -9,12 +9,24 @@ import { apiNoAr, CONTAS_API } from "./api.js";
 const $ = (s) => document.querySelector(s);
 const fmt = formatNumber;
 
+// ───────── zonas que cada função mostra no gráfico (além da curva, do ponto e das guias até os eixos)
+const ZONAS_FUNCAO = {
+  linear: (x, y) => ({ inclinacao: { x0: x, y0: y, m: 3 } }),
+  quadratic: () => ({ marcas: [{ x: 50, y: 100, rotulo: "vértice (50; 100)" }] }),
+  absolute: () => ({ marcas: [{ x: 50, y: 100, rotulo: "bico (50; 100)" }] }),
+  exponential: () => ({ assintotasH: [{ y: 100, rotulo: "y = 100 (nunca chega)" }] }),
+};
+const LEGENDA_FUNCAO = {
+  linear: [["tangente", "anda 1, sobe 3"]],
+  exponential: [["tangente", "assíntota y = 100"]],
+};
+
 // ───────── cada aba: opções, campos e a conta (tudo o que aparece na tela sai daqui)
 const MODULOS = {
   funcoes: {
     titulo: "Funções", descricao: "Escolha o tipo, informe x e veja a saída, a tabela e o gráfico.", legenda: "Tipo de função",
     opcoes: Object.entries(FUNCOES).map(([id, f]) => ({ id, nome: f.nome, sub: f.formula })),
-    campos: () => [{ id: "x", rotulo: "Valor de x", padrao: "10", min: -100, max: 100 }],
+    campos: () => [{ id: "x", rotulo: "Valor de x", nome: "o valor de x", padrao: "10", min: -100, max: 100 }],
     calcular(id, v, conta) {
       const F = FUNCOES[id], x = v.x, y = conta.y;
       const r = F.intervalo, range = { ...r, xMin: Math.min(r.xMin, x - 2), xMax: Math.max(r.xMax, x + 2) };
@@ -24,15 +36,15 @@ const MODULOS = {
         passos: [`Fórmula: ${F.formula}.`, `Substitua x por ${fmt(x)}.`, `Resultado: ${F.letra}(${fmt(x)}) = ${fmt(y, 4)}.`],
         dados: [["Domínio", F.dominio, true], ["Imagem", F.imagem, true]],
         tabela: { titulo: "Entradas e saídas", cols: ["x", `${F.letra}(x)`], linhas: conta.tabela.map((p) => [fmt(p.x), fmt(p.y, 2)]), atual: 2 },
-        grafico: { f: F.f, range, points: [{ x, y }] }, arrastar: { campos: ["x"], alvo: "ponto" },
-        legenda: [["curva", F.formula], ["ponto", `(${fmt(x)}; ${fmt(y, 2)})`]],
+        grafico: { f: F.f, range, points: [{ x, y }], guias: true, ...ZONAS_FUNCAO[id]?.(x, y) }, arrastar: { campos: ["x"], alvo: "ponto" },
+        legenda: [["curva", F.formula], ["ponto", `(${fmt(x)}; ${fmt(y, 2)})`], ...(LEGENDA_FUNCAO[id] ?? [])],
       };
     },
   },
   limites: {
     titulo: "Limites", descricao: "Veja para onde a função vai quando x se aproxima de um valor.", legenda: "Caso",
     opcoes: Object.entries(LIMITES).map(([id, l]) => ({ id, nome: l.nome, sub: l.formula(5) })),
-    campos: (id) => (LIMITES[id].pedeA ? [{ id: "a", rotulo: "x tende a (a)", padrao: "5", min: -50, max: 50 }] : []),
+    campos: (id) => (LIMITES[id].pedeA ? [{ id: "a", rotulo: "x tende a (a)", nome: "o valor de a", padrao: "5", min: -50, max: 50 }] : []),
     calcular(id, v, r) {
       const L = LIMITES[id], a = v.a ?? 5;
       const lado = (pts, nome) => pts.map((p) => [fmt(p.x, 4), fmt(p.y, 4), nome]);
@@ -40,14 +52,16 @@ const MODULOS = {
       let grafico, legenda;
       if (id === "removivel") {
         const f = (x) => (x * x - a * a) / (x - a);
-        grafico = { f, range: autoRange((x) => x + a, a - 6, a + 6), holes: [{ x: a, y: 2 * a }] };
-        legenda = [["curva", "f(x)"], ["buraco", `buraco em (${fmt(a)}; ${fmt(2 * a)})`]];
+        grafico = { f, range: autoRange((x) => x + a, a - 6, a + 6), holes: [{ x: a, y: 2 * a }],
+          limite: { a, existe: true, L: 2 * a, esquerda: r.esquerda.at(-1).y, direita: r.direita.at(-1).y, rotulo: `L = ${fmt(2 * a)}` } };
+        legenda = [["curva", "f(x)"], ["buraco", `buraco: f(${fmt(a)}) não existe`], ["esquerda", "pela esquerda"], ["direita", "pela direita"]];
       } else if (id === "lateral") {
-        grafico = { f: (x) => Math.abs(x) / x, range: { xMin: -4, xMax: 4, yMin: -2, yMax: 2 }, holes: [{ x: 0, y: -1 }, { x: 0, y: 1 }] };
-        legenda = [["curva", "|x| / x"], ["buraco", "saltos em x = 0"]];
+        grafico = { f: (x) => Math.abs(x) / x, range: { xMin: -4, xMax: 4, yMin: -2, yMax: 2 }, holes: [{ x: 0, y: -1 }, { x: 0, y: 1 }],
+          limite: { a: 0, existe: false, esquerda: -1, direita: 1, rotulo: "−1 ≠ 1: o limite não existe" } };
+        legenda = [["curva", "|x| / x"], ["esquerda", "pela esquerda: −1"], ["direita", "pela direita: 1"]];
       } else {
         const f = (x) => (3 * x * x + 1) / (x * x + 2);
-        grafico = { f, range: { xMin: 0, xMax: 20, yMin: 0, yMax: 3.6 }, tangent: () => 3 };
+        grafico = { f, range: { xMin: 0, xMax: 20, yMin: 0, yMax: 3.6 }, assintotasH: [{ y: 3, rotulo: "y = 3 quando x → ∞" }] };
         legenda = [["curva", "f(x)"], ["tangente", "assíntota y = 3"]];
       }
       return {
@@ -65,17 +79,19 @@ const MODULOS = {
   derivadas: {
     titulo: "Derivadas", descricao: "Escolha a regra e um ponto: a derivada é a inclinação da reta tangente.", legenda: "Regra de derivação",
     opcoes: Object.entries(DERIVADAS).map(([id, d]) => ({ id, nome: d.nome, sub: d.fTexto })),
-    campos: () => [{ id: "x", rotulo: "Ponto x₀", padrao: "1", min: -20, max: 20 }],
+    campos: () => [{ id: "x", rotulo: "Ponto x₀", nome: "o ponto x₀", padrao: "1", min: -20, max: 20 }],
     calcular(id, v, r) {
       const D = DERIVADAS[id], x0 = v.x;
-      if (!r.ok) return { erro: r.erro, expressao: `f′(${fmt(x0)})`, grafico: { f: D.f, range: { xMin: x0 - 6, xMax: x0 + 6, yMin: -30, yMax: 30 } }, legenda: [["curva", D.fTexto], ["buraco", `sem valor em x = ${fmt(x0)}`]] };
+      if (!r.ok) return { erro: r.erro, expressao: `f′(${fmt(x0)})`, grafico: { f: D.f, range: { xMin: x0 - 6, xMax: x0 + 6, yMin: -30, yMax: 30 }, assintotasV: [{ x: D.polo, rotulo: `x = ${fmt(D.polo)}: não existe` }] }, legenda: [["curva", D.fTexto], ["tangente", `assíntota x = ${fmt(D.polo)}`]] };
       return {
         expressao: `f′(${fmt(x0)})`, valor: fmt(r.inclinacao, 4), numero: r.inclinacao, nota: `Regra: ${D.regra}`,
         passos: [`${D.fTexto}.`, `Aplique a regra: ${D.regra}.`, `${D.dfTexto}.`, `Em x₀ = ${fmt(x0)}: f′ = ${fmt(r.inclinacao, 4)}.`],
         dados: [["f(x₀)", fmt(r.y0, 4)], ["f′(x₀)", fmt(r.inclinacao, 4)], ["Conferência numérica", fmt(r.numerica, 4)], ["Reta tangente", `y = ${fmt(r.y0, 2)} ${r.inclinacao < 0 ? "−" : "+"} ${fmt(Math.abs(r.inclinacao), 2)}(x ${x0 < 0 ? "+" : "−"} ${fmt(Math.abs(x0))})`, true]],
-        grafico: { f: D.f, range: autoRange(D.f, x0 - 4, x0 + 4, [r.y0]), tangent: r.tangente, points: [{ x: x0, y: r.y0 }] },
+        // janela local (x₀ ± 2) para a inclinação aparecer como é; o triângulo mostra Δx = 1 e Δy = f′(x₀)
+        grafico: { f: D.f, range: autoRange(D.f, x0 - 2, x0 + 2, [r.y0, r.y0 + r.inclinacao]), tangent: r.tangente, points: [{ x: x0, y: r.y0 }],
+          inclinacao: { x0, y0: r.y0, m: r.inclinacao }, assintotasV: D.polo === undefined ? [] : [{ x: D.polo, rotulo: `x = ${fmt(D.polo)}` }] },
         cena: { tipo: "secante", f: D.f, x0, inclinacao: r.inclinacao }, arrastar: { campos: ["x"], alvo: "ponto" },
-        legenda: [["curva", D.fTexto], ["tangente", "reta tangente"], ["ponto", `x₀ = ${fmt(x0)}`]],
+        legenda: [["curva", D.fTexto], ["tangente", `reta tangente (inclinação ${fmt(r.inclinacao, 2)})`], ["ponto", `x₀ = ${fmt(x0)}`]],
       };
     },
   },
@@ -83,19 +99,24 @@ const MODULOS = {
     titulo: "Integrais", descricao: "Escolha a regra e os limites a e b: a integral é a área acumulada.", legenda: "Regra de integração",
     opcoes: Object.entries(INTEGRAIS).map(([id, i]) => ({ id, nome: i.nome, sub: i.integral })),
     campos: (id) => [
-      { id: "a", rotulo: "De a", padrao: String(INTEGRAIS[id].a).replace(".", ","), min: -50, max: 50 },
-      { id: "b", rotulo: "Até b", padrao: String(INTEGRAIS[id].b).replace(".", ","), min: -50, max: 50 },
+      { id: "a", rotulo: "De a", nome: "o início a", padrao: String(INTEGRAIS[id].a).replace(".", ","), min: -50, max: 50 },
+      { id: "b", rotulo: "Até b", nome: "o fim b", padrao: String(INTEGRAIS[id].b).replace(".", ","), min: -50, max: 50 },
     ],
     calcular(id, v, r) {
       const I = INTEGRAIS[id], { a, b } = v;
       const lo = Math.min(a, b), hi = Math.max(a, b), m = Math.max(1, (hi - lo) * 0.2);
+      const definida = id === "definida", avaliada = I.integral.replace("∫", `∫[${fmt(a)}; ${fmt(b)}]`);
+      // indefinida: a resposta é a primitiva; o valor de a até b fica como exemplo numérico
+      const topo = definida
+        ? { expressao: avaliada, valor: fmt(r.valor, 4), numero: r.valor, nota: `Primitiva: F(x) = ${I.primitiva}` }
+        : { expressao: I.integral, valor: I.primitiva, numero: null, texto: true, nota: `De ${fmt(a)} até ${fmt(b)}: ${avaliada} = ${fmt(r.valor, 4)}` };
       return {
-        expressao: `${I.integral.replace("∫", `∫[${fmt(a)}; ${fmt(b)}]`)}`, valor: fmt(r.valor, 4), numero: r.valor, nota: `Primitiva: F(x) = ${I.primitiva}`,
+        ...topo,
         passos: [`Primitiva: F(x) = ${I.primitiva}.`, I.regra, `F(${fmt(b)}) − F(${fmt(a)}) = ${fmt(I.F(b), 4)} − ${I.F(a) < 0 ? `(${fmt(I.F(a), 4)})` : fmt(I.F(a), 4)} = ${fmt(r.valor, 4)}.`],
-        dados: [["F(b)", fmt(I.F(b), 4)], ["F(a)", fmt(I.F(a), 4)], ["Conferência (Simpson)", fmt(r.numerica, 4)]],
-        grafico: { f: I.f, range: autoRange(I.f, lo - m, hi + m, [0]), area: { a: lo, b: hi } },
+        dados: [["F(b)", fmt(I.F(b), 4)], ["F(a)", fmt(I.F(a), 4)], ...(definida ? [] : [[`Valor de ${fmt(a)} a ${fmt(b)}`, fmt(r.valor, 4)]]), ["Conferência (Simpson)", fmt(r.numerica, 4)]],
+        grafico: { f: I.f, range: autoRange(I.f, lo - m, hi + m, [0]), area: { a, b, rotulos: true } },
         cena: { tipo: "riemann", f: I.f, a: lo, b: hi, exato: r.valor }, arrastar: { campos: ["a", "b"], alvo: "bordas" },
-        legenda: [["curva", I.integral.replace("∫ ", "").replace(" dx", "")], ["area", `área de ${fmt(a)} a ${fmt(b)}`]],
+        legenda: [["curva", I.integral.replace("∫ ", "").replace(" dx", "")], ["area", "área acima do eixo (+)"], ["areaNeg", "área abaixo do eixo (−)"]],
       };
     },
   },
@@ -141,9 +162,17 @@ $("#dica-proxima").addEventListener("click", mostrarDica);
 
 function cores() {
   const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
-  return { grade: "#34192a", rotulo: v("--tinta-2"), eixo: v("--tinta-2"), curva: v("--acento"), brilho: "rgba(255,92,147,.18)", tangente: "#c89bff", area: "rgba(255,92,147,.08)", areaForte: "rgba(255,92,147,.32)", retangulo: "rgba(255,92,147,.34)", retangulo2: "rgba(255,92,147,.22)", secante: "#ffb454", esquerda: "#c89bff", direita: "#ff5c93", mira: "rgba(255,241,246,.4)", ponto: "#fff1f6", fundo: v("--superficie") };
+  // uma cor por papel, com luminâncias diferentes (lê no projetor e para daltônicos)
+  return {
+    grade: v("--grade"), rotulo: v("--tinta-2"), eixo: v("--tinta-2"), fundo: v("--superficie"),
+    curva: v("--g-curva"), tangente: v("--g-reta"), secante: v("--g-secante"), ponto: v("--tinta"),
+    areaPos: v("--g-area-pos"), areaNeg: v("--g-area-neg"), areaPosForte: v("--g-area-pos-forte"), areaNegForte: v("--g-area-neg-forte"),
+    areaPosTexto: v("--g-reta"), areaNegTexto: v("--g-direita"), triangulo: v("--g-triangulo"),
+    esquerda: v("--g-esquerda"), direita: v("--g-direita"), mira: v("--tinta-3"),
+    chip: v("--tinta"), chipTexto: v("--superficie"), chipClaro: "#ffffff",
+  };
 }
-const COR_LEGENDA = { curva: "var(--acento)", tangente: "#c89bff", ponto: "#fff1f6", area: "rgba(255,92,147,.4)", buraco: "var(--acento)" };
+const COR_LEGENDA = { curva: "var(--g-curva)", tangente: "var(--g-reta)", ponto: "var(--tinta)", area: "var(--g-area-pos-forte)", areaNeg: "var(--g-area-neg-forte)", buraco: "var(--g-curva)", esquerda: "var(--g-esquerda)", direita: "var(--g-direita)" };
 
 function opcaoAtual() {
   const M = MODULOS[estado.aba];
@@ -180,13 +209,15 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
   const M = MODULOS[estado.aba], op = opcaoAtual(), campos = M.campos(op), chave = `${estado.aba}:${op}`, vals = valoresDe(chave, campos);
   const numeros = {}; let valido = true;
   for (const c of campos) {
-    const input = $(`#campo-${c.id}`), r = lerNumero(input ? input.value : vals[c.id], { min: c.min, max: c.max, nome: c.rotulo.toLowerCase() });
+    const input = $(`#campo-${c.id}`), r = lerNumero(input ? input.value : vals[c.id], { min: c.min, max: c.max, nome: c.nome });
     if (input) { input.setAttribute("aria-invalid", String(!r.ok)); $(`#erro-${c.id}`).textContent = r.ok ? "" : r.erro; }
     if (r.ok) { numeros[c.id] = r.valor; vals[c.id] = input ? input.value : vals[c.id]; } else valido = false;
   }
   const visor = $(".visor");
+  $("#painel").classList.toggle("invalido", !valido);
   if (!valido) {
     visor.classList.add("com-erro");
+    $("#visor-expressao").textContent = "Aguardando um valor válido";
     pararContagem(); $("#visor-valor").textContent = "—"; $("#visor-valor").classList.remove("texto");
     $("#visor-nota").textContent = "Corrija o valor destacado para calcular.";
     $("#passos").innerHTML = "<li>Digite um número válido no campo destacado.</li>";
@@ -213,6 +244,8 @@ async function calcular({ piscar = false, arrastando = false } = {}) {
   const det = $(".detalhes");
   det.classList.remove("entrando");
   if (novoAssunto && animacoesLigadas()) { void det.offsetWidth; det.classList.add("entrando"); }
+  $("#legenda-grafico").classList.toggle("arrastavel", Boolean(R.arrastar) && !R.erro);
+  $("#grafico").setAttribute("aria-label", `Gráfico: ${R.expressao} = ${R.erro ? "indefinido" : R.valor}. ${(R.legenda ?? []).map((l) => l[1]).join("; ")}.`);
   $("#legenda-grafico").innerHTML = (R.legenda ?? []).map(([k, t]) => `<span><i style="background:${COR_LEGENDA[k]}"></i>${t}</span>`).join("");
   animarGrafico(anterior, !mesmaAba ? "revelar" : piscar ? "cena" : arrastando ? "arrastar" : "transformar");
   if (piscar && animacoesLigadas()) {
@@ -229,7 +262,7 @@ function mostrarValor(R, anterior, arrastando = false) {
   out.classList.toggle("texto", Boolean(R.erro || R.texto));
   const final = R.erro ? "indefinido" : R.valor;
   const de = anterior && Number.isFinite(anterior.numero) ? anterior.numero : 0;
-  if (arrastando || !animacoesLigadas() || !Number.isFinite(R.numero) || R.erro || de === R.numero) {
+  if (arrastando || document.hidden || !animacoesLigadas() || !Number.isFinite(R.numero) || R.erro || de === R.numero) {
     if (Number.isFinite(R.numero) && !R.erro) out.textContent = final; else trocarTexto(out, final);
     return;
   }
@@ -291,7 +324,7 @@ function quadroCena(cena, c) {
 
 function animarGrafico(anterior, modo) {
   cancelAnimationFrame(quadroGrafico);
-  const R = ultimo, novo = R?.grafico, nota = $("#visor-nota");
+  const R = ultimo, novo = R?.grafico, nota = $("#visor-cena");
   const velho = modo === "transformar" || modo === "arrastar" || modo === "cena" ? (graficoAtual ?? anterior?.grafico) : null;
   if (!novo) { graficoAtual = null; const c = $("#grafico"); c.getContext("2d").clearRect(0, 0, c.width, c.height); return; }
   if (!animacoesLigadas()) { graficoAtual = novo; desenhar(); return; }
@@ -318,16 +351,17 @@ function animarGrafico(anterior, modo) {
       g = { ...novo, revelar: e, extras: comCena ? 0 : Math.max(0, (k - 0.35) / 0.65), ponto: k < 0.62 ? 0 : backOut((k - 0.62) / 0.38) };
     } else g = { ...novo };
     // cena didática depois que a curva já está desenhada
-    if (comCena && t >= durBase) {
-      const c = Math.min(1, (t - durBase) / durCena), q = quadroCena(R.cena, c);
+    // a cena só vale enquanto roda: no fim os pontos saem e o buraco volta a ficar vazio
+    if (comCena && t >= durBase && t < durBase + durCena) {
+      const q = quadroCena(R.cena, (t - durBase) / durCena);
       Object.assign(g, q.g);
-      if (q.nota && R === ultimo) nota.textContent = c < 1 ? q.nota : R.nota;
-    }
+      if (q.nota && R === ultimo) nota.textContent = q.nota;
+    } else if (comCena && t >= durBase + durCena && R === ultimo) nota.textContent = "";
     if (t > durBase + durCena) g.pulso = Math.min(1, (t - durBase - durCena) / 750);
     graficoAtual = { ...novo };
     desenharQuadro(g);
     if (t < total) quadroGrafico = requestAnimationFrame(quadro);
-    else { quadroGrafico = 0; if (R === ultimo) nota.textContent = R.erro ?? R.nota; }
+    else { quadroGrafico = 0; if (R === ultimo) nota.textContent = ""; desenhar(); }
   };
   graficoAtual = null;
   quadroGrafico = requestAnimationFrame(quadro);
@@ -363,8 +397,7 @@ function trocarAba(aba, { foco = false } = {}) {
   });
   moverIndicador();
   $("#painel").setAttribute("aria-labelledby", `aba-${aba}`);
-  montarAba();
-  orquestra.play(pecas);
+  montarAba(); // os cursores 3D montam a tela só na abertura; trocar de aba não esconde nada
 }
 
 // ───────── eventos

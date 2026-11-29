@@ -11,12 +11,11 @@ export function formatNumber(value, casas = 2) {
 export function lerNumero(texto, { min = -1000, max = 1000, nome = "o valor" } = {}) {
   const limpo = String(texto ?? "").trim().replace(/\s/g, "").replace("−", "-").replace(",", ".");
   if (limpo === "") return { ok: false, erro: `Digite ${nome}.` };
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(limpo)) return { ok: false, erro: `${cap(nome)} precisa ser um número.` };
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(limpo)) return { ok: false, erro: `Use só números em ${nome}, como 2,5 ou −3.` };
   const valor = Number(limpo);
   if (valor < min || valor > max) return { ok: false, erro: `Use ${nome} entre ${formatNumber(min)} e ${formatNumber(max)}.` };
   return { ok: true, valor };
 }
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ───────── Funções (5 tipos)
 export const FUNCOES = {

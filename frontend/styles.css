@@ -1,26 +1,40 @@
 /* Doce Amor · Calculadora de CDI — uma tela só, abas que alternam os módulos.
-   Mundo: calculadora científica cor de amora, tema escuro. Visor ameixa em destaque sobre a mesa amora.
+   Mundo: calculadora de mesa. Corpo claro (o telão da sala apaga fundos escuros) e um visor ameixa
+   escuro onde a resposta salta à vista. Rosa-framboesa só na marca e nas ações.
+   No gráfico, uma cor por papel (curva, reta, área +, área −, esquerda, direita) com luminâncias diferentes.
    Fontes do sistema (funciona offline no telão); Cambria Math só para a notação matemática. */
 :root {
-  /* identidade "Doce Amor", tema escuro: Amora (fundo), Framboesa (ação), Rosa-doce (destaque), Chantili (texto) */
-  color-scheme: dark;
-  --fundo: #140810;
-  --superficie: #1f0d18;
-  --superficie-2: #28121f;
-  --tinta: #fbeef4;
-  --tinta-2: #d4b3c4;
-  --tinta-3: #a3859a;
-  --linha: #3a2030;
-  --acento: #ff5c93;
-  --acento-forte: #d6336c;
-  --acento-suave: #3d1428;
-  --visor: #4a1236;
-  --visor-2: #66204f;
-  --visor-tinta: #fff1f6;
-  --visor-tinta-2: #e8b4ca;
-  --visor-acento: #ff8fb6;
-  --erro: #ff6b6b;
-  --sombra: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+  color-scheme: light;
+  --fundo: #f2ecf0;
+  --superficie: #ffffff;
+  --superficie-2: #f6eff3;
+  --tinta: #2b0f20;
+  --tinta-2: #5a3a4b;
+  --tinta-3: #77566a;
+  --linha: #e2cfd6;
+  --linha-forte: #8f6d7f;
+  --grade: #dcc7cf;
+  --acento: #b3245c;
+  --acento-forte: #a11f53;
+  --acento-suave: #fbe1ea;
+  --visor: #3a0f2a;
+  --visor-2: #4b1838;
+  --visor-tinta: #fff5f9;
+  --visor-tinta-2: #f1c7d9;
+  --visor-acento: #ff9dc2;
+  --erro: #b3261e;
+  /* papéis do gráfico */
+  --g-curva: #a11f53;
+  --g-reta: #0b6585;
+  --g-secante: #6a3d9a;
+  --g-esquerda: #1d5fb8;
+  --g-direita: #b4520a;
+  --g-area-pos: rgba(11, 101, 133, 0.2);
+  --g-area-pos-forte: rgba(11, 101, 133, 0.42);
+  --g-area-neg: rgba(196, 88, 10, 0.22);
+  --g-area-neg-forte: rgba(196, 88, 10, 0.45);
+  --g-triangulo: rgba(11, 101, 133, 0.12);
+  --sombra: 0 1px 2px rgba(43, 15, 32, 0.08), 0 8px 24px -14px rgba(43, 15, 32, 0.28);
   --raio: 14px;
   --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mat: "Cambria Math", Cambria, "STIX Two Math", "Latin Modern Math", Georgia, serif;
@@ -30,7 +44,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  font: 400 17px/1.45 var(--sans);
+  font: 400 18px/1.45 var(--sans);
   color: var(--tinta);
   background-color: var(--fundo);
   -webkit-font-smoothing: antialiased;
@@ -39,6 +53,7 @@ body {
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
 .mat { font-family: var(--mat); }
 h1, h2 { margin: 0; text-wrap: balance; }
+.descricao, .dica-texto, .visor-nota, .passos li, .campo .erro { text-wrap: pretty; }
 
 /* ── estrutura: uma tela */
 .app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
@@ -63,7 +78,7 @@ h1, h2 { margin: 0; text-wrap: balance; }
 .abas button:hover { background: var(--acento-suave); color: var(--tinta); }
 .abas button[aria-selected="true"] { background: var(--visor); color: var(--visor-tinta); box-shadow: 0 6px 16px -8px rgba(59, 15, 42, 0.7); }
 .abas button[aria-selected="true"] .mat { color: #ffe0ec; }
-.abas button[aria-selected="true"] kbd { background: rgba(42, 6, 24, 0.35); border-color: transparent; color: #ffe0ec; }
+.abas button[aria-selected="true"] kbd { background: rgba(255, 255, 255, 0.14); border-color: transparent; color: #ffe0ec; }
 
 .painel {
   min-height: 0; padding: 20px 24px 24px;
@@ -73,102 +88,96 @@ h1, h2 { margin: 0; text-wrap: balance; }
   grid-template-areas: "controles visor detalhes" "controles grafico detalhes";
 }
 .painel:focus { outline: none; }
+.painel.invalido .grafico canvas { opacity: 0.3; transition: opacity 200ms; }
 .peca { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); }
 .peca-pendente { opacity: 0; }
 
 /* ── controles */
 .controles { grid-area: controles; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
 .controles h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
-.descricao { margin: -4px 0 2px; color: var(--tinta-2); font-size: 0.92rem; line-height: 1.35; }
+.descricao { margin: -4px 0 2px; color: var(--tinta-2); font-size: 1rem; line-height: 1.4; }
 .opcoes { border: 0; margin: 0; padding: 0; }
-.opcoes legend { font-size: 0.86rem; font-weight: 600; color: var(--tinta-2); margin-bottom: 8px; }
+.opcoes legend { font-size: 0.95rem; font-weight: 600; color: var(--tinta-2); margin-bottom: 8px; }
 .lista-opcoes { display: grid; gap: 5px; }
 .opcao {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px;
   width: 100%; padding: 7px 12px; text-align: left; cursor: pointer; line-height: 1.25;
   border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie);
-  font: 600 0.98rem var(--sans); color: var(--tinta);
+  font: 600 1.02rem var(--sans); color: var(--tinta);
   transition: border-color var(--rapido), background-color var(--rapido);
 }
-.opcao small { grid-column: 1 / -1; font: 400 0.93rem var(--mat); color: var(--tinta-2); }
+.opcao small { grid-column: 1 / -1; font: 400 1rem var(--mat); color: var(--tinta-2); }
 .opcao:hover { border-color: var(--acento); }
 .opcao[aria-checked="true"] { background: var(--acento-suave); border-color: var(--acento); }
 .opcao[aria-checked="true"]::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--acento); grid-row: 1; grid-column: 2; }
 
 .valores { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; margin-top: auto; padding-top: 4px; }
 .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; }
-.campo label { display: block; font-size: 0.86rem; font-weight: 600; color: var(--tinta-2); margin-bottom: 4px; }
+.campo label { display: block; font-size: 0.95rem; font-weight: 600; color: var(--tinta-2); margin-bottom: 4px; }
 .campo input {
-  width: 100%; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie-2);
-  font: 600 1.15rem var(--sans); font-variant-numeric: tabular-nums; color: var(--tinta); caret-color: var(--acento);
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--linha-forte); border-radius: 10px; background: var(--superficie);
+  font: 600 1.25rem var(--sans); font-variant-numeric: tabular-nums; color: var(--tinta); caret-color: var(--acento);
   transition: border-color var(--rapido), box-shadow var(--rapido);
 }
-.campo input:hover { border-color: var(--tinta-3); }
+.campo input:hover { border-color: var(--tinta-2); }
 .campo input:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-suave); background: var(--superficie); }
 .campo input[aria-invalid="true"] { border-color: var(--erro); box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.12); }
-.campo .erro { margin: 4px 0 0; font-size: 0.82rem; line-height: 1.25; color: var(--erro); }
+.campo .erro { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.25; color: var(--erro); }
 .campo .erro:empty { display: none; }
 .campos:empty { align-self: center; }
-.campos:empty::before { content: "Este caso não precisa de valores: é só calcular."; color: var(--tinta-2); font-size: 0.92rem; }
+.campos:empty::before { content: "Este caso não precisa de valores: é só calcular."; color: var(--tinta-2); font-size: 1rem; }
 .botao-calcular {
   margin-top: 23px; padding: 12px 18px; border: 0; border-radius: 11px; cursor: pointer; white-space: nowrap;
   background: var(--acento-forte); color: #fff; font: 700 1.05rem var(--sans);
-  box-shadow: 0 8px 18px -10px rgba(214, 51, 108, 0.9);
+  box-shadow: 0 2px 6px -2px rgba(43, 15, 32, 0.35);
   transition: background-color var(--rapido), transform var(--rapido);
 }
-.botao-calcular:hover { background: var(--acento-forte); }
+.botao-calcular:hover { background: #8c1a47; }
 .botao-calcular:active { transform: translateY(1px) scale(0.99); }
 
 /* ── visor (o "display" da calculadora) */
 .visor {
   grid-area: visor; padding: 18px 26px 20px; background: var(--visor); border-color: var(--visor); color: var(--visor-tinta);
-  background-image: linear-gradient(180deg, var(--visor-2), var(--visor) 70%);
   min-width: 0;
 }
-.visor-expressao { margin: 0; font-size: 1.35rem; color: var(--visor-tinta-2); overflow-wrap: anywhere; }
+.visor-expressao { margin: 0; font-size: 1.6rem; color: var(--visor-tinta-2); overflow-wrap: anywhere; }
 .visor-resultado { margin: 4px 0 0; display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .visor-resultado .igual { font: 400 2.4rem var(--mat); color: var(--visor-acento); }
-.visor-resultado output { font: 700 clamp(2.2rem, 4vw, 3.5rem)/1.05 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.visor-resultado output.texto { font-size: clamp(1.8rem, 3vw, 2.6rem); }
-.visor-fala { margin: 10px 0 0; display: flex; align-items: baseline; gap: 10px; color: var(--visor-tinta-2); font-size: 1rem; max-width: 62ch; }
-/* dica do assunto no canto direito do visor (onde ficavam os personagens) */
-.visor { padding-right: 236px; min-height: 196px; }
-.dica { position: absolute; top: 16px; right: 16px; bottom: 16px; width: 204px; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid rgba(255, 143, 182, 0.28); border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
-.dica-rotulo { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--visor-acento); }
-.dica-texto { margin: 0; flex: 1; font-size: 0.95rem; line-height: 1.42; color: var(--visor-tinta); }
-.dica-proxima { align-self: flex-start; padding: 2px 0; border: 0; background: none; color: var(--visor-acento); font: 600 0.85rem var(--sans); cursor: pointer; }
-.dica-proxima:hover { text-decoration: underline; text-underline-offset: 3px; }
-.dica-proxima:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
-@media (max-width: 900px) {
-  .visor { padding-right: 26px; min-height: 0; }
-  .dica { position: static; width: auto; margin-top: 14px; }
-}
+.visor-resultado output { font: 700 clamp(2.6rem, 4.6vw, 4.2rem)/1.05 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.visor-resultado output.texto { font-size: clamp(2rem, 3.4vw, 3rem); }
+.visor-fala { margin: 10px 0 0; display: flex; align-items: baseline; gap: 10px; color: var(--visor-tinta-2); font-size: 1.12rem; max-width: 62ch; }
+/* dica do assunto: rodapé da coluna "Como foi calculado" */
+.dica { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--linha); display: grid; gap: 4px; }
+.dica-rotulo { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--acento-forte); }
+.dica-texto { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--tinta); }
+.dica-proxima { justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--acento-forte); font: 600 0.95rem var(--sans); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.dica-proxima:hover { text-decoration-thickness: 2px; }
 .visor-nota { min-width: 0; }
-.fonte-contas { margin: 6px 0 0; color: var(--visor-tinta-2); font-size: .78rem; opacity: .75; }
-/* etiqueta de nome, como na caixa de diálogo de visual novel */
+.visor-cena { margin: 6px 0 0; min-height: 1.4em; color: var(--visor-acento); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.fonte-contas { margin: 4px 0 0; color: var(--visor-tinta-2); font-size: 0.85rem; }
 .visor.com-erro .visor-resultado output { color: var(--visor-acento); }
 
 /* ── gráfico */
 .grafico { grid-area: grafico; margin: 0; padding: 14px 16px 12px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-height: 260px; }
 .grafico canvas { width: 100%; height: 100%; display: block; }
-.legenda-grafico { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; color: var(--tinta-2); }
-.legenda-grafico i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.legenda-grafico { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 1rem; color: var(--tinta-2); }
+.legenda-grafico i { display: inline-block; width: 20px; height: 5px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 
 /* ── detalhes */
 .detalhes { grid-area: detalhes; padding: 20px; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
-.detalhes h2 { font-size: 1.1rem; font-weight: 700; }
+.detalhes h2 { font-size: 1.15rem; font-weight: 700; }
 .passos { margin: 0; padding: 0; list-style: none; counter-reset: passo; display: grid; gap: 10px; }
-.passos li { counter-increment: passo; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 0.98rem; }
-.passos li::before { content: counter(passo); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 0.8rem var(--sans); background: var(--acento-suave); color: var(--acento-forte); }
+.passos li { counter-increment: passo; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 1.05rem; }
+.passos li::before { content: counter(passo); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 0.9rem var(--sans); background: var(--acento-suave); color: var(--acento-forte); }
 .dados { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding-top: 12px; border-top: 1px solid var(--linha); }
 .dados:empty, .tabela:empty { display: none; }
-.dados dt { color: var(--tinta-2); font-size: 0.9rem; }
+.dados dt { color: var(--tinta-2); font-size: 1rem; }
 .dados dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .dados dd.mat { font-weight: 400; }
-.tabela table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
-.tabela caption { text-align: left; font-size: 0.86rem; font-weight: 600; color: var(--tinta-2); padding-bottom: 6px; }
+.tabela table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 1rem; }
+.tabela caption { text-align: left; font-size: 0.95rem; font-weight: 600; color: var(--tinta-2); padding-bottom: 6px; }
 .tabela th, .tabela td { padding: 6px 8px; border-bottom: 1px solid var(--linha); text-align: right; }
-.tabela th { font: 400 0.95rem var(--mat); color: var(--tinta-2); }
+.tabela th { font: 400 1rem var(--mat); color: var(--tinta-2); }
 .tabela tr.atual td { background: var(--acento-suave); font-weight: 700; }
 
 /* ── cursores 3D: camada que nunca recebe cliques */
@@ -179,7 +188,7 @@ html.montando, html.montando body { overflow: hidden; }
 html.montando .painel { overflow: visible; }
 
 /* barra de rolagem interna no tom da tinta */
-.controles, .detalhes { scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
+.controles, .detalhes { scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent; }
 
 /* ── telas menores: notebook pequeno empilha detalhes; celular vira coluna única */
 @media (max-width: 1240px) {
@@ -197,7 +206,10 @@ html.montando .painel { overflow: visible; }
   .abas button kbd { display: none; }
   .painel { padding: 16px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "visor" "controles" "grafico" "detalhes"; overflow: visible; }
   .controles, .detalhes { overflow: visible; }
-  .valores { margin-top: 4px; }
+  .valores { margin-top: 4px; order: 1; }
+  .opcoes { order: 2; }
+  .visor, .grafico, .detalhes { scroll-margin-top: 150px; }
+  .botao-anim { margin-left: 0; padding: 6px 10px; }
 }
 html[data-animacoes="off"] *, html[data-animacoes="off"] *::before, html[data-animacoes="off"] *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 
@@ -208,31 +220,23 @@ html[data-animacoes="off"] *, html[data-animacoes="off"] *::before, html[data-an
   font: 600 0.92rem var(--sans); color: var(--tinta-2); cursor: pointer;
   transition: border-color var(--rapido), background-color var(--rapido), color var(--rapido);
 }
-.botao-anim svg { width: 18px; height: 18px; fill: var(--tinta-3); stroke: var(--superficie); stroke-width: 1.2; stroke-linejoin: round; }
-.botao-anim i { width: 30px; height: 18px; border-radius: 9px; background: var(--linha); position: relative; transition: background-color var(--rapido); }
+.botao-anim svg { width: 18px; height: 18px; fill: var(--tinta-2); stroke: var(--superficie); stroke-width: 1.2; stroke-linejoin: round; }
+.botao-anim i { width: 30px; height: 18px; border-radius: 9px; background: var(--linha-forte); position: relative; transition: background-color var(--rapido); }
 .botao-anim i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(42, 16, 32, 0.3); transition: transform var(--rapido); }
 .botao-anim:hover { border-color: var(--acento); color: var(--tinta); }
 .botao-anim[aria-pressed="true"] { color: var(--tinta); }
 .botao-anim[aria-pressed="true"] svg { fill: var(--acento); }
 .botao-anim[aria-pressed="true"] i { background: var(--acento); }
 .botao-anim[aria-pressed="true"] i::after { transform: translateX(12px); }
-@media (max-width: 900px) { .botao-anim { display: none; } }
 
 
 /* ───────── acabamento e movimento ───────── */
-
-/* atmosfera: luz suave cor de amora nos cantos (não é decoração de grade, é profundidade) */
-body {
-  background-image:
-    radial-gradient(900px 520px at 8% -10%, rgba(214, 51, 108, 0.14), transparent 70%),
-    radial-gradient(800px 600px at 105% 110%, rgba(140, 60, 170, 0.12), transparent 70%);
-}
 
 /* abas: a pílula escura desliza por baixo dos botões */
 .abas { position: relative; isolation: isolate; }
 .abas-indicador {
   position: absolute; left: 0; top: 0; z-index: -1; border-radius: 9px;
-  background: linear-gradient(180deg, #e0447e, var(--acento-forte)); box-shadow: 0 8px 18px -8px rgba(214, 51, 108, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background: var(--visor); box-shadow: 0 2px 6px -2px rgba(43, 15, 32, 0.4);
   transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), width 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .abas button[aria-selected="true"] { background: transparent; box-shadow: none; }
@@ -240,22 +244,8 @@ body {
 .abas button { position: relative; transition: color 260ms ease, background-color var(--rapido); }
 .abas button:active { transform: scale(0.97); }
 
-/* visor: vidro escuro com luz no topo e um brilho que respira */
-.visor {
-  position: relative; overflow: hidden; isolation: isolate;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -22px rgba(59, 15, 42, 0.9), var(--sombra);
-}
-.visor::before {
-  content: ""; position: absolute; inset: -40% -10% auto auto; width: 60%; height: 140%; z-index: -1;
-  background: radial-gradient(closest-side, rgba(255, 143, 182, 0.22), transparent);
-  animation: respirar 7s ease-in-out infinite alternate;
-}
-.visor::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 38%);
-}
-@keyframes respirar { from { transform: translate(0, 0) scale(1); opacity: 0.8; } to { transform: translate(-18%, 12%) scale(1.15); opacity: 1; } }
-.visor-resultado output { text-shadow: 0 0 28px rgba(255, 143, 182, 0.35); }
+/* visor: o display da calculadora, chapado e escuro para a resposta saltar */
+.visor { position: relative; }
 .visor.com-erro .visor-resultado output { animation: tremer 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 @keyframes tremer { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
@@ -269,17 +259,8 @@ body {
 .opcao[aria-checked="true"]::before { transform: scaleX(1); }
 .opcao small, .opcao::after { position: relative; }
 .opcao:active { transform: scale(0.985); }
-.opcao[aria-checked="true"]::after { animation: surgir-ponto 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.opcao[aria-checked="true"]::after { animation: surgir-ponto 320ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes surgir-ponto { from { transform: scale(0); } to { transform: scale(1); } }
-
-/* botão calcular: brilho que passa ao apontar */
-.botao-calcular { position: relative; overflow: hidden; }
-.botao-calcular::after {
-  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.botao-calcular:hover::after { transform: translateX(120%); }
 
 /* detalhes: passos, dados e linhas da tabela entram em cascata */
 .detalhes.entrando .passos li, .detalhes.entrando .dados dt, .detalhes.entrando .dados dd, .detalhes.entrando tbody tr {
@@ -288,17 +269,14 @@ body {
 }
 .detalhes.entrando .dados dt, .detalhes.entrando .dados dd { animation-delay: calc(var(--i, 0) * 90ms + 500ms); }
 .detalhes.entrando tbody tr { animation-delay: calc(var(--i, 0) * 70ms + 650ms); }
-@keyframes cascata { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cascata { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .passos li::before { transition: background-color var(--rapido); }
-.detalhes.entrando .passos li::before { animation: numero-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 160ms); }
+.detalhes.entrando .passos li::before { animation: numero-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 160ms); }
 @keyframes numero-pop { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* blocos: leve profundidade ao apontar */
-.peca { transition: box-shadow 260ms ease, transform 260ms ease; }
-.grafico:hover, .detalhes:hover, .controles:hover { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 36px -14px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 92, 147, 0.18); }
 
 /* gráfico interativo: mira por padrão, mãozinha nas alças, "pegando" ao arrastar */
 .grafico canvas { cursor: crosshair; touch-action: none; }
 .grafico canvas.arrastando { cursor: grabbing !important; }
-.legenda-grafico::after { content: "Arraste o ponto ou as bordas no gráfico"; margin-left: auto; color: var(--tinta-3); font-size: 0.82rem; }
+.legenda-grafico.arrastavel::after { content: "Arraste o ponto ou as bordas no gráfico"; margin-left: auto; color: var(--tinta-3); font-size: 0.92rem; }
 

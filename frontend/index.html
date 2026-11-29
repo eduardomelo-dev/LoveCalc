@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#140810" />
   <title>Doce Amor · Calculadora de CDI</title>
   <link rel="icon" href="assets/marca/simbolo.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="app">
@@ -47,12 +47,8 @@
         <p id="visor-expressao" class="visor-expressao mat"></p>
         <p class="visor-resultado"><span id="visor-igual" class="igual">=</span> <output id="visor-valor" for="form-valores"></output></p>
         <p class="visor-fala"><span id="visor-nota" class="visor-nota"></span></p>
+        <p id="visor-cena" class="visor-cena" aria-hidden="true"></p>
         <p id="fonte-contas" class="fonte-contas"></p>
-        <aside class="dica" aria-live="polite" aria-label="Dica do assunto">
-          <p class="dica-rotulo">Dica</p>
-          <p id="dica-texto" class="dica-texto"></p>
-          <button type="button" id="dica-proxima" class="dica-proxima">Outra dica ›</button>
-        </aside>
       </section>
 
       <figure class="grafico peca">
@@ -65,6 +61,11 @@
         <ol id="passos" class="passos"></ol>
         <dl id="dados" class="dados"></dl>
         <div id="tabela" class="tabela"></div>
+        <aside class="dica" aria-live="polite" aria-label="Dica do assunto">
+          <p class="dica-rotulo">Dica</p>
+          <p id="dica-texto" class="dica-texto"></p>
+          <button type="button" id="dica-proxima" class="dica-proxima">Outra dica</button>
+        </aside>
       </section>
     </main>
   </div>
