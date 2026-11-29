@@ -64,6 +64,24 @@ Uma função por rota em `CONTAS_API`, cada uma devolvendo o mesmo formato da co
 - HTTP 422 (a conta não existe) vira `{ ok: false, erro }`, igual ao `math.js`; outros erros sobem e o app usa a conta local;
 - o back manda infinito como `null`, e o front converte em `NaN`.
 
+### `js/livre.js`: função digitada
+
+`criarLivre(math)` recebe o math.js (no navegador, `globalThis.math` de `vendor/mathjs/math.js`; nos testes,
+o pacote `mathjs`) e devolve:
+
+| Função | O que faz |
+|---|---|
+| `analisar(texto)` | `normalizar` troca a escrita de sala (sen, tg, ln, log, 2,5, x², \|x\|, √) pela do math.js, lê e confere que só há a variável x e funções conhecidas. Devolve `{ node, f, texto }`. |
+| `classificar(a)` | Tipo da função; para polinômios usa o grau (afim, quadrática com vértice, cúbica…). |
+| `derivar(a, x₀)` | Regra principal (a última operação da expressão), todas as regras usadas, f′(x) escrita e f′(x₀). Polinômios saem escritos por coeficientes (`6x − 5`). |
+| `primitiva(a)` | Primitiva pelas regras de `primitivaDe`, aceita só se F′ = f em vários pontos. Polinômios por coeficientes (`x³/3 − 2x² + 3x + C`). |
+| `integrar(a, a, b)` | F(b) − F(a) quando há primitiva, senão Simpson adaptativo; recusa integral imprópria. |
+| `limite(a, a)` | Aproxima pelos dois lados (0,1 até 10⁻⁷), escolhe a aproximação mais estável e acelera a convergência lenta (Aitken). |
+
+Cuidados que os testes pegaram: o `math.simplify` trava em potências com x na base e no expoente, então
+`simplificar` só chama o simplify em expressões pequenas e sem x no expoente; o Simpson adaptativo tem teto de
+avaliações (senão um ponto sem valor faria a divisão não parar).
+
 ### `js/math.js`: contas locais
 
 Funções puras, sem DOM, testadas em `tests/math.test.js`:
@@ -130,7 +148,10 @@ O contrato completo (entrada e saída de cada rota) está em [`backend/README.md
 
 | Onde | Comando | O que cobre |
 |---|---|---|
-| `frontend/tests/` | `cd frontend && npm test` | 20 testes: contas, gráfico (`sample`, `autoRange`, `niceStep`) e trajetórias dos cursores. |
+| `frontend/tests/` (math, graph, cursores) | `cd frontend && npm install && npm test` | Contas, gráfico (`sample`, `autoRange`, `niceStep`) e trajetórias dos cursores. |
+| `frontend/tests/livre.test.js` | idem | Função livre: leitura em português, tipo, regra, derivada contra Richardson, primitiva derivada de volta, integral contra Gauss-Legendre, limites e 400 expressões aleatórias. |
+| `frontend/tests/professor.test.js` | idem | A lista clássica de Cálculo I (limites notáveis, derivadas, integrais e tipos) com o gabarito. |
+| `frontend/tests/auditor.test.js` | idem | Os erros que o agente `auditor-calculo` achou, para não voltarem. |
 | `backend/tests/api.test.js` | `cd backend && npm test` | Rotas, erros 400/422 e CORS. |
 | `backend/tests/paridade.test.js` e `derivadas-integrais.test.js` | idem | Mesmos números do front em vários pontos. |
 | `backend/tests/extremos.test.js` | idem | Mais de 560 conferências com valores de −1000 a 1000, minúsculos, zero, −0, colados no polo e intervalos invertidos, além da conferência numérica em intervalos longos. |

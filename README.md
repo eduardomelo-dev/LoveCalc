@@ -34,9 +34,29 @@ python -m http.server 4173   # depois abra http://localhost:4173
 ## Testes
 
 ```bash
-cd frontend && npm test      # 20 testes: contas, gráfico e cursores
+cd frontend && npm install && npm test   # 277 testes: contas, gráfico, função livre e a lista de exercícios do professor
 cd backend && npm test       # 66 testes: rotas, erros, paridade com o front e casos extremos
 ```
+
+## Função livre
+
+A primeira opção de cada aba é **Função livre**: a professora digita a própria f(x) como escreve na lousa
+(`x² − 3x + 2`, `2sen(3x)`, `e^(2x)`, `ln|x|`, `√(x + 1)`, `|x − 2|`, vírgula decimal) e a calculadora:
+
+- **identifica o tipo** (afim, quadrática com vértice, polinomial, exponencial, logarítmica, trigonométrica,
+  racional, irracional, modular ou composta);
+- na derivada, **diz qual regra se aplica** (produto, quociente, cadeia, potência…), lista as regras usadas e
+  escreve f′(x);
+- na integral, **procura a primitiva** pelas regras (potência, soma, exponencial, trigonométricas, 1/x, ln,
+  substituição linear) e só aceita se derivar de volta em f; sem primitiva elementar (ex.: e^(−x²)), calcula a
+  área por Simpson adaptativo;
+- no limite, **classifica o caso** (contínua, removível, não existe, infinito) olhando os dois lados.
+
+A leitura e a derivada usam o [math.js](https://mathjs.org) 15.2.0, copiado em `frontend/vendor/mathjs/` para
+funcionar sem internet. As contas da função livre ficam no navegador.
+
+Dá para abrir direto numa aba e opção pelo endereço: `http://localhost:4173/#integrais/livre`,
+`#derivadas/produto`, `#limites/removivel`.
 
 ## Módulos
 

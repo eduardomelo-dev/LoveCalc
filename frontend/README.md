@@ -24,7 +24,7 @@ cd frontend
 npm test
 ```
 
-São 20 testes (`node --test`): contas de `math.js`, desenho do gráfico e trajetórias dos cursores.
+São 277 testes (`node --test`; antes, `npm install` traz o math.js usado nos testes): contas de `math.js`, desenho do gráfico, cursores, a função livre (`livre.test.js`), a lista de exercícios do professor (`professor.test.js`) e os erros achados pelo auditor (`auditor.test.js`).
 
 ## O que tem na tela
 
@@ -47,6 +47,8 @@ styles.css             tema claro para o telão, visor escuro; cores e papéis d
 js/app.js              interface: abas, validação, visor, gráfico, dicas
 js/math.js             contas (puras, sem DOM), usadas quando a API não responde
 js/api.js              chamadas à API do back-end
+js/livre.js            função livre: lê a f(x) digitada, identifica tipo e regra, deriva, integra e calcula limites
+vendor/mathjs/         math.js 15.2.0 (Apache-2.0), copiado para funcionar offline
 js/graph.js            desenho do plano cartesiano (canvas 2D)
 js/dicas.js            dicas de cada aba
 js/cursor-*.js         cursores animados (Three.js)
