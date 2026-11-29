@@ -72,9 +72,19 @@ As funções prontas antigas (`math.js`) continuam no código e na API como rese
 - **Derivadas**: constante, potência, soma, produto, quociente e cadeia, com reta tangente e conferência numérica.
 - **Integrais**: cinco regras de primitiva e uma integral definida, com área com sinal no gráfico e conferência por Simpson.
 
+## Por que "Doce Amor"
+
+O nome e o jeito da calculadora vieram de um jogo que a **Layza** gosta: *Amor Doce*, uma visual novel. A Layza
+participou da escolha do tema e fez o front-end junto com o Eduardo.
+
+É também uma homenagem a ela, a única menina da nossa sala. Por isso a calculadora tem uma pegada mais
+feminina: o nome, o símbolo de coração formado pelas barras de uma soma de Riemann e as cores amora, framboesa
+e rosa. O tema fica nos detalhes, para não atrapalhar a matemática, mas está ali de propósito.
+
 ## Autores
 
 - Front-end, contrato da API e integração: `eduardomelo-dev`
+- Front-end e escolha do tema e do nome: Layza (`layzathalya10-spec`)
 - Back-end de funções e limites (estrutura, validação e testes): `toiin`
 - Back-end de derivadas e integrais: `Andre-Ember`
 

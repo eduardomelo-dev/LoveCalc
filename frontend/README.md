@@ -59,6 +59,9 @@ tests/                 testes com node --test
 
 ## Identidade visual
 
+O nome "Doce Amor" vem do jogo *Amor Doce*, de que a Layza gosta. Ela escolheu o tema junto com o Eduardo e
+fez o front-end com ele; a pegada mais feminina é uma homenagem a ela, a única menina da sala.
+
 O símbolo é um coração preenchido pelas barras de uma soma de Riemann. Logo, cores, tipografia e regras de uso
 estão em [`docs/identidade-visual.html`](docs/identidade-visual.html) (abra pelo servidor local).
 

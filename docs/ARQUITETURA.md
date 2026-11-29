@@ -141,6 +141,7 @@ O contrato completo (entrada e saída de cada rota) está em [`backend/README.md
 | Parte | Autor (GitHub) |
 |---|---|
 | Front-end, contrato da API, ligação front ↔ API, revisão visual | `eduardomelo-dev` |
+| Front-end, escolha do tema e do nome "Doce Amor" | Layza (`layzathalya10-spec`) |
 | Estrutura do back, `/api/saude`, funções, limites, validação e testes | `toiin` (PR #1) |
 | Derivadas e integrais no back | `Andre-Ember` |
 

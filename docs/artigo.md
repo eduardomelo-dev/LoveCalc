@@ -25,9 +25,13 @@ integral. Se as duas baterem, o grupo pode afirmar que a fórmula está certa.
 
 ## Como foi construído
 
-O projeto tem três autores e duas metades:
+O nome tem história. "Doce Amor" vem de um jogo de que a Layza gosta, *Amor Doce*. Ela escolheu o tema e fez o
+front-end junto com o Eduardo, e a pegada mais feminina da calculadora (coração, cores amora e framboesa) é uma
+homenagem a ela, a única menina da sala.
 
-- o **front-end** (HTML, CSS e JavaScript puros, sem dependências) foi feito primeiro, já com um
+O projeto tem quatro autores e duas metades:
+
+- o **front-end** (HTML, CSS e JavaScript puros, sem dependências), feito pelo Eduardo e pela Layza, veio primeiro, já com um
   **contrato de API** escrito no `backend/README.md`. Esse contrato permitiu que o back fosse desenvolvido em paralelo;
 - o **back-end** em Node.js + Express foi dividido: um integrante fez a base (servidor, validação, funções e
   limites) e outro, derivadas e integrais.
