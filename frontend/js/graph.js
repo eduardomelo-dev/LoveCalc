@@ -14,11 +14,20 @@ export function sample(f, xMin, xMax, steps = 240) {
 
 /** Intervalo de y que cabe a curva, com folga, e ignora valores absurdos. */
 export function autoRange(f, xMin, xMax, extras = []) {
-  // ignora valores absurdos (perto de uma assíntota), mas se eles forem a maioria a janela usa todos:
-  // senão a escala vira NaN e o gráfico fica em branco (ex.: x³ perto de x = 1000)
-  const finitos = sample(f, xMin, xMax, 160).filter(Boolean).map((p) => p.y).concat(extras).filter(Number.isFinite);
-  const razoaveis = finitos.filter((y) => Math.abs(y) < 1e6);
-  const ys = razoaveis.length >= finitos.length / 2 ? razoaveis : finitos;
+  // Picos no MEIO da janela (perto de uma assíntota, como 1/x² em x = 0) são deixados de fora da escala:
+  // senão o resto da curva fica achatado no zero. A curva continua desenhada e sai pelo topo, como no livro.
+  // Fora do padrão = além de 10 distâncias interquartis. As pontas da janela sempre contam (eˣ subindo
+  // até a borda é a própria curva, não um pico), e os pontos marcados (extras) também.
+  const amostra = sample(f, xMin, xMax, 160);
+  const curva = amostra.filter(Boolean).map((p) => p.y);
+  let ys = curva;
+  if (curva.length >= 8) {
+    const ord = [...curva].sort((p, q) => p - q), q = (t) => ord[Math.floor(t * (ord.length - 1))];
+    const q1 = q(0.25), q3 = q(0.75), d = Math.max(q3 - q1, 1e-9 * Math.max(1, Math.abs(q3)));
+    const ponta = (i) => i < 6 || i > amostra.length - 7;
+    ys = amostra.flatMap((p, i) => (p && (ponta(i) || (p.y >= q1 - 10 * d && p.y <= q3 + 10 * d)) ? [p.y] : []));
+  }
+  ys = ys.concat(extras.filter(Number.isFinite));
   if (!ys.length) return { xMin, xMax, yMin: -10, yMax: 10 };
   let yMin = Math.min(...ys), yMax = Math.max(...ys);
   if (yMin === yMax) { yMin -= 5; yMax += 5; }

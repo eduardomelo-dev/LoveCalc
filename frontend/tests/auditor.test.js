@@ -46,3 +46,13 @@ test("rótulos de área somam a integral também em intervalos longos", () => {
   const z = areasComSinal(Math.cos, -1000, 1000);
   assert.ok(Math.abs(z.positiva.valor + z.negativa.valor - 2 * Math.sin(1000)) < 1e-3);
 });
+
+test("escala do gráfico não é dominada por pico perto de assíntota (1/x² com x → 2)", () => {
+  const r = autoRange((x) => 1 / x ** 2, -1, 5, [0.25]);
+  assert.ok(r.yMax < 50, `yMax = ${r.yMax}`);
+  assert.ok(r.yMin < 0.25 && r.yMax > 0.25);
+  // crescimento até a borda é a própria curva: não pode ser cortado
+  assert.ok(autoRange(Math.exp, 0, 10).yMax > Math.exp(10));
+  // pico legítimo no meio (curva em sino) também não
+  assert.ok(autoRange((x) => 100 * Math.exp(-x * x), -6, 6).yMax > 100);
+});
