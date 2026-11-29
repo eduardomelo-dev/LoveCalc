@@ -58,10 +58,11 @@ h1, h2 { margin: 0; text-wrap: balance; }
 /* ── estrutura: uma tela */
 .app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
 .topo {
-  display: flex; align-items: center; gap: 28px;
+  display: flex; align-items: center; gap: 16px; min-width: 0;
   padding: 12px 24px; background: var(--superficie); border-bottom: 1px solid var(--linha);
 }
-.marca { display: flex; align-items: center; gap: 12px; min-width: 230px; }
+.marca { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+.botao-anim { white-space: nowrap; flex: none; }
 .marca-simbolo { width: 40px; height: 40px; flex: none; }
 .marca strong { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
 .marca span { display: block; font-size: 0.86rem; color: var(--tinta-2); }
@@ -259,6 +260,14 @@ html[data-animacoes="off"] *, html[data-animacoes="off"] *::before, html[data-an
   transition: border-color var(--rapido), background-color var(--rapido), color var(--rapido);
 }
 .botao-telao + .botao-anim { margin-left: 8px; }
+/* link para o código no GitHub: o símbolo, no canto direito do topo */
+.botao-github {
+  margin-left: 8px; display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none;
+  border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); color: var(--tinta);
+  transition: border-color var(--rapido), background-color var(--rapido), color var(--rapido);
+}
+.botao-github svg { width: 22px; height: 22px; fill: currentColor; }
+.botao-github:hover { border-color: var(--acento); background: var(--acento-suave); color: var(--acento-forte); }
 .botao-telao kbd { font: 600 0.72rem var(--sans); color: var(--tinta-3); border: 1px solid var(--linha); border-radius: 5px; padding: 0 5px; margin-left: 2px; }
 .botao-anim svg { width: 18px; height: 18px; fill: var(--tinta-2); stroke: var(--superficie); stroke-width: 1.2; stroke-linejoin: round; }
 .botao-anim i { width: 30px; height: 18px; border-radius: 9px; background: var(--linha-forte); position: relative; transition: background-color var(--rapido); }
