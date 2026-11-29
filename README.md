@@ -1,4 +1,4 @@
-# LoveCalc
+# Doce Amor.calc
 
 Calculadora didática de **Cálculo Diferencial e Integral**, com tema "Doce Amor". Projeto do 1º período de
 Engenharia de Software.
