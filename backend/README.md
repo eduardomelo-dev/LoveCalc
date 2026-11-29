@@ -1,7 +1,7 @@
 # LoveCalc — back-end
 
-API em **Node.js + Express** (JavaScript com ES modules) que faz as contas da calculadora. Hoje estão prontos
-os módulos de **Funções** e **Limites**; Derivadas e Integrais serão feitos por outra pessoa. Até o front-end
+API em **Node.js + Express** (JavaScript com ES modules) que faz as contas da calculadora. Estão prontos os
+módulos de **Funções** e **Limites** (toiin) e de **Derivadas** e **Integrais** (Andre-Ember). Até o front-end
 trocar para a API, ele continua calculando sozinho em [`frontend/js/math.js`](../frontend/js/math.js).
 
 Este documento é também o **contrato** que o front-end espera (seção [Regras gerais](#regras-gerais) em diante).
@@ -37,10 +37,10 @@ curl -X POST http://localhost:3000/api/limites/calcular -H "Content-Type: applic
 | `src/calculos/*.js` | As contas e os textos, iguais aos de `frontend/js/math.js`. |
 | `src/calculos/numeros.js` | `arredondar` (10 casas; infinito vira `null`) e `formatNumber` (padrão brasileiro nos textos). |
 | `src/validacao.js` | `lerNumero`, `lerOpcao` e a classe `ErroApi` (400 por padrão; use 422 quando a conta não existe). |
-| `tests/` | `api.test.js` (rotas, erros, CORS) e `paridade.test.js` (compara com `frontend/js/math.js`). |
+| `tests/` | `api.test.js` (rotas, erros, CORS), `paridade.test.js` (compara com `frontend/js/math.js`) e `derivadas-integrais.test.js`. |
 
-Para acrescentar Derivadas ou Integrais: criar `src/calculos/derivadas.js` e `src/rotas/derivadas.js` no mesmo
-molde e registrar a rota em `src/app.js` com uma linha (`app.use("/api/derivadas", rotasDerivadas)`).
+Para acrescentar um módulo novo: criar `src/calculos/<modulo>.js` e `src/rotas/<modulo>.js` no mesmo molde e
+registrar a rota em `src/app.js` com uma linha (`app.use("/api/<modulo>", rotas<Modulo>)`).
 
 ### Situação das rotas
 
@@ -49,10 +49,10 @@ molde e registrar a rota em `src/app.js` com uma linha (`app.use("/api/derivadas
 | `GET /api/saude` | ✅ pronta |
 | `POST /api/funcoes/calcular` | ✅ pronta |
 | `POST /api/limites/calcular` | ✅ pronta |
-| `POST /api/derivadas/calcular` | ⏳ a fazer (outra pessoa) |
-| `POST /api/integrais/calcular` | ⏳ a fazer (outra pessoa) |
+| `POST /api/derivadas/calcular` | ✅ pronta |
+| `POST /api/integrais/calcular` | ✅ pronta |
 
-As respostas de funções e limites trazem também o campo `formula` (o mesmo texto do front-end), além dos
+As respostas trazem também o campo `formula` (o mesmo texto do front-end), além dos
 campos do contrato. Os números saem arredondados em 10 casas decimais.
 
 ## Regras gerais

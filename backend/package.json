@@ -2,7 +2,7 @@
   "name": "lovecalc-backend",
   "private": true,
   "type": "module",
-  "description": "API da calculadora LoveCalc (Funções e Limites).",
+  "description": "API da calculadora LoveCalc (Funções, Limites, Derivadas e Integrais).",
   "engines": {
     "node": ">=18"
   },
