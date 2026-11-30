@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Doce Amor: uma calculadora de Cálculo que diz o tipo da função e mostra por que a resposta está certa</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 22mm 20mm; }
+  @page :first { margin: 0; }
+  :root { --ameixa:#2b0f20; --visor:#3a0f2a; --framboesa:#a11f53; --rosa:#ff9dc2; --rosa-claro:#f1c7d9; --papel:#fffaf7; --tinta:#2b0f20; --suave:#5a3a4b; --linha:#e2cfd6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 11pt/1.62 Cambria, Georgia, "Times New Roman", serif; color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* capa */
+  .capa { height: 297mm; padding: 26mm 22mm; color: #fff5f9; break-after: page; position: relative; overflow: hidden;
+    background: radial-gradient(120mm 90mm at 90% -5%, rgba(161,31,83,.7), transparent 70%), radial-gradient(110mm 90mm at 0% 105%, rgba(75,24,56,.95), transparent 70%), var(--ameixa); }
+  .capa .marca { display: flex; align-items: center; gap: 5mm; font: 700 14pt "Segoe UI", sans-serif; }
+  .capa .marca img { width: 16mm; height: 16mm; border-radius: 4mm; }
+  .capa h1 { font: 800 66pt/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.03em; margin: 30mm 0 6mm; color: #ff9dc2; }
+  .capa .sub { font: 700 21pt/1.25 "Segoe UI", sans-serif; max-width: 150mm; margin: 0 0 8mm; text-wrap: balance; text-align: left; }
+  .capa .autores { font: 400 11.5pt/1.5 "Segoe UI", sans-serif; color: var(--rosa-claro); max-width: 140mm; text-align: left; }
+  .capa .janela { position: absolute; left: 22mm; right: 22mm; bottom: 22mm; width: 150mm; left: 22mm; right: auto; border-radius: 5mm; overflow: hidden; box-shadow: 0 10mm 20mm -8mm rgba(0,0,0,.6); background: #fff; }
+  .capa .janela img { display: block; width: 100%; }
+  .capa .coracao { position: absolute; right: 18mm; top: 22mm; width: 30mm; opacity: .9; }
+  /* sumário */
+  .sumario { break-after: page; padding-top: 6mm; }
+  .sumario h2 { font: 800 22pt "Segoe UI", sans-serif; margin: 0 0 8mm; }
+  .sumario ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .sumario li { counter-increment: s; display: flex; gap: 6mm; padding: 4mm 0; border-bottom: .3mm solid var(--linha); font: 600 13pt "Segoe UI", sans-serif; }
+  .sumario a { color: inherit; text-decoration: none; }
+  /* texto */
+  h2 { font: 800 19pt/1.2 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.01em; color: var(--visor); margin: 12mm 0 4mm; break-after: avoid; text-wrap: balance; }
+  h2.resumo-t { margin-top: 0; }
+  h3 { font: 700 13pt "Segoe UI", sans-serif; color: var(--framboesa); margin: 8mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3.4mm; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+  h2.resumo-t + p { font-size: 12.2pt; line-height: 1.6; padding: 6mm 7mm; background: #fbe9f0; border-radius: 3mm; color: var(--visor); text-align: left; }
+  a { color: var(--framboesa); text-decoration: none; border-bottom: .25mm solid var(--rosa); }
+  strong { color: var(--visor); }
+  ul, ol { margin: 0 0 4mm; padding-left: 6mm; } li { margin-bottom: 1.6mm; }
+  code { font: 9.4pt Consolas, "Cascadia Mono", monospace; background: #f6e8ee; padding: .3mm 1.2mm; border-radius: 1mm; color: var(--framboesa); }
+  pre { background: var(--visor); color: #fff5f9; padding: 5mm 6mm; border-radius: 3mm; font: 9.4pt/1.5 Consolas, monospace; overflow: hidden; white-space: pre-wrap; break-inside: avoid; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; font: 9.4pt/1.4 "Segoe UI", sans-serif; break-inside: avoid; }
+  th { background: var(--visor); color: #fff5f9; text-align: left; padding: 2.4mm 3mm; font-weight: 700; }
+  td { padding: 2.4mm 3mm; border-bottom: .3mm solid var(--linha); vertical-align: top; }
+  tr:nth-child(even) td { background: #fdf3f7; }
+  figure { margin: 5mm 0 6mm; break-inside: avoid; }
+  figure img { width: 100%; border-radius: 3mm; box-shadow: 0 2mm 6mm -2mm rgba(43,15,32,.35); border: .3mm solid var(--linha); }
+  figcaption { font: italic 9pt "Segoe UI", sans-serif; color: var(--suave); text-align: center; margin-top: 2mm; }
+  .rodape-fixo { position: running(r); }
+</style></head><body>
+<section class="capa">
+  <div class="marca"><img src="img/icone.png" alt="">Doce Amor</div>
+  <svg class="coracao" viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88 C8 56 -2 30 14 14 C28 1 45 7 50 22 C55 7 72 1 86 14 C102 30 92 56 50 88Z" fill="#ff9dc2"/><g fill="#3a0f2a"><rect x="24" y="48" width="9" height="20" rx="2"/><rect x="36" y="38" width="9" height="30" rx="2"/><rect x="48" y="44" width="9" height="24" rx="2"/><rect x="60" y="32" width="9" height="36" rx="2"/></g></svg>
+  <h1>Doce Amor</h1>
+  <p class="sub">Uma calculadora de Cálculo que diz o tipo da função e mostra por que a resposta está certa</p>
+  <p class="autores">Projeto da disciplina de Cálculo Diferencial e Integral, Engenharia de Software, 1º período. Autores: Eduardo Melo, Layza, toiin e Andre-Ember.</p>
+  <div class="janela"><img src="img/telao-derivadas.png" alt="O Doce Amor na aba Derivadas, em modo telão"></div>
+</section>
+<section class="sumario"><h2>Sumário</h2><ol><li><a href="#1-o-problema">1. O problema</a></li><li><a href="#2-o-que-a-calculadora-faz">2. O que a calculadora faz</a></li><li><a href="#3-como-foi-constru-do">3. Como foi construído</a></li><li><a href="#4-como-testamos">4. Como testamos</a></li><li><a href="#5-desenhado-para-o-tel-o">5. Desenhado para o telão</a></li><li><a href="#6-o-nome-e-a-homenagem">6. O nome e a homenagem</a></li><li><a href="#7-li-es">7. Lições</a></li><li><a href="#como-rodar">Como rodar</a></li></ol></section>
+<main><h2 class="resumo-t" id="resumo">Resumo</h2>
+<p>O <strong>Doce Amor</strong> é uma calculadora didática de Cálculo Diferencial e Integral. A pessoa digita uma função como
+escreve na lousa e a calculadora identifica o <strong>tipo</strong> da função, a <strong>regra</strong> usada (produto, quociente, cadeia…),
+o <strong>caso</strong> do limite e a <strong>resposta</strong>, sempre acompanhados de passo a passo e de um gráfico que prova o resultado.
+O projeto tem uma página web, uma API em Node.js e um aplicativo para Windows em Rust, publicado no GitHub. Este
+artigo conta o problema, como o sistema foi construído por quatro pessoas, como testamos e o que os testes e as
+revisões de design nos ensinaram.</p>
+<h2 id="1-o-problema">1. O problema</h2>
+<p>Calculadoras de Cálculo costumam dar só o número. Numa apresentação em sala, o número sozinho não convence: a
+professora quer ver por que a derivada de x²·sen(x) em x = 1 vale 2,2232, de onde sai a primitiva, e o que quer
+dizer "o limite não existe". Nossa meta foi uma ferramenta em que cada cálculo mostra a fórmula, os valores, o
+resultado, uma explicação curta e um <strong>gráfico que prova a resposta</strong>, tudo em uma tela só, projetada num telão.</p>
+<h2 id="2-o-que-a-calculadora-faz">2. O que a calculadora faz</h2>
+<p>Há quatro abas, e em todas a entrada é a mesma: <strong>digitar a função</strong>. Nada de lista de funções prontas.</p>
+<table>
+<thead>
+<tr>
+<th>Aba</th>
+<th>O que a calculadora diz</th>
+<th>Como o gráfico prova</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Funções</strong></td>
+<td>O tipo (constante, afim, quadrática, modular, exponencial, polinomial, racional, logarítmica, trigonométrica, com raiz ou composta), o vértice ou bico e o valor em x.</td>
+<td>Curva, ponto com guias até os eixos, vértice, assíntotas.</td>
+</tr>
+<tr>
+<td><strong>Limites</strong></td>
+<td>O caso (contínuo, removível, não existe, infinito) e o valor, olhando os dois lados.</td>
+<td>O buraco vazio, os valores pela esquerda e pela direita e o L.</td>
+</tr>
+<tr>
+<td><strong>Derivadas</strong></td>
+<td>A regra principal, as regras usadas no caminho, f′(x) escrita e f′(x₀).</td>
+<td>A reta tangente e o triângulo Δx = 1, Δy = f′(x₀).</td>
+</tr>
+<tr>
+<td><strong>Integrais</strong></td>
+<td>A primitiva (conferida derivando de volta) ou "sem primitiva por regra simples", e a área.</td>
+<td>Área acima do eixo em azul e abaixo em laranja, cada uma com seu valor.</td>
+</tr>
+</tbody>
+</table>
+<p>A leitura do que se digita aceita a escrita de sala: <code>2x(x + 1)</code>, <code>sen(2x)</code>, <code>ln|x|</code>, <code>√(x + 1)</code>, <code>|x − 2|</code> e
+vírgula decimal. Para apresentar, existe o <strong>modo telão</strong> (tecla F): fica só a barra da função, o visor e o
+gráfico, em letras grandes. O resultado do visor vem acompanhado de <strong>chips</strong> grandes ("TIPO Quadrática", "REGRA
+Produto", "CASO Removível"), porque a revisão de design mostrou que quem está no fundo da sala lia o número, mas
+não a regra.</p>
+<h2 id="3-como-foi-constru-do">3. Como foi construído</h2>
+<p><strong>Front-end.</strong> HTML, CSS e JavaScript puros, sem framework. O gráfico é desenhado à mão em <code>canvas</code>, em cerca de
+300 linhas, porque precisava funcionar offline e ter cenas didáticas específicas (a secante virando tangente, os
+retângulos de Riemann, os pontos laterais correndo até o buraco). Bibliotecas como
+<a href="https://github.com/mauriciopoppe/function-plot">function-plot</a> (baseada em D3) e
+<a href="https://jsxgraph.uni-bayreuth.de/share/tag/calculus">JSXGraph</a> fazem tangente e área, mas trariam dependências e
+não as cenas que a disciplina pede. Para ler a função digitada e derivá-la usamos o
+<a href="https://mathjs.org">math.js</a>, copiado para dentro do projeto.</p>
+<p><strong>Back-end.</strong> Node.js com Express, com uma rota por módulo e as contas em <code>src/calculos/</code>. Ele foi escrito em
+paralelo ao front por dois colegas: o toiin fez a base (servidor, validação, funções e limites) e o Andre-Ember fez
+derivadas e integrais. Só foi possível trabalhar em paralelo porque o front já tinha escrito um <strong>contrato de API</strong>
+(<code>backend/README.md</code>) com entradas, saídas e códigos de erro de cada rota.</p>
+<p><strong>A junção.</strong> Na hora de juntar apareceu um problema típico de equipe: a parte do toiin estava num <em>pull request</em>
+que nunca tinha sido aceito, e o código do Andre-Ember, na branch principal, importava arquivos que só existiam
+nesse PR; sozinha, a <code>main</code> não rodava. Aceitamos o PR, movemos os arquivos para as pastas certas e ligamos as
+rotas. Os 45 testes da época passaram de primeira, porque os dois lados seguiam o mesmo contrato.</p>
+<p><strong>Reserva offline.</strong> O front pergunta <code>GET /api/saude</code> e, se a API não responde, faz as contas no navegador com as
+mesmas fórmulas. A calculadora nunca para no meio da apresentação.</p>
+<p><strong>Aplicativo para Windows.</strong> O mesmo front foi empacotado com <strong>Rust e Tauri 2</strong>. O instalador (NSIS) tem
+<strong>1,5 MB</strong>, usa o WebView2 que já vem no Windows e funciona sem internet. Foi publicado no
+<a href="https://github.com/eduardomelo-dev/doce-amor/releases/tag/v1.0.0">release v1.0.0</a>, junto com um MSI. Um detalhe
+de segurança: a janela só tem permissão de abrir, no navegador, o endereço do repositório.</p>
+<figure><img src="img/app-desktop.png" alt="App desktop"><figcaption>App desktop</figcaption></figure>
+<h2 id="4-como-testamos">4. Como testamos</h2>
+<p>Uma calculadora didática que erra é pior do que nenhuma, então os testes foram parte central do trabalho. São
+<strong>348 testes</strong> (282 no front e 66 no back):</p>
+<ul>
+<li><strong>Paridade:</strong> a API e o front dão os mesmos números e os mesmos textos.</li>
+<li><strong>Casos extremos:</strong> mais de 560 conferências com valores de −1000 a 1000, minúsculos (0,000000001), zero, −0,
+  colados na divisão por zero e intervalos invertidos.</li>
+<li><strong>Independência:</strong> as derivadas são conferidas contra uma derivada numérica de Richardson, e as integrais contra
+  Gauss-Legendre, que são contas diferentes das do projeto.</li>
+<li><strong>A lista do professor:</strong> 83 exercícios clássicos de Cálculo I (limites notáveis, regras de derivação,
+  integrais) com o gabarito de cada um, digitados do jeito da lousa.</li>
+<li><strong>400 funções aleatórias</strong>, combinando átomos e operações, só para ver se algo quebra.</li>
+</ul>
+<p>Também criamos um agente, o <strong>auditor de Cálculo</strong>, que age como professor: confere as fórmulas à mão e testa o
+sistema. Ele rodou 7.760 verificações no front e 327 casos na API, e o veredito foi: todas as fórmulas estavam
+certas, e os problemas eram de exibição e texto.</p>
+<h3>O que os testes acharam</h3>
+<table>
+<thead>
+<tr>
+<th>Erro</th>
+<th>Por que acontecia</th>
+<th>Correção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A derivada do quociente dava infinito perto de x = −2.</td>
+<td>A diferença central usa x₀ ± 0,0001 e o ponto caía exatamente no polo.</td>
+<td>O passo encolhe perto do polo.</td>
+</tr>
+<tr>
+<td>Simpson errava em intervalos longos: ∫cos(x) de 0 a 1000 "conferia" −3,28, quando o certo é 0,83.</td>
+<td>200 fatias fixas pulavam ondas inteiras do cosseno.</td>
+<td>O número de fatias cresce com o intervalo.</td>
+</tr>
+<tr>
+<td>O limite removível com a = 1,25 mostrava "x² − 1,56".</td>
+<td>O texto arredondava a² para duas casas, e a conta mostrada ficava falsa.</td>
+<td>Os números do texto são escritos por inteiro (1,5625).</td>
+</tr>
+<tr>
+<td>A calculadora travava com <code>((x·x)/(x+x))^((x+x)·x)</code>.</td>
+<td>O <code>simplify</code> do math.js trava em potências com x na base e no expoente.</td>
+<td>Um wrapper só simplifica expressões pequenas e sem x no expoente.</td>
+</tr>
+<tr>
+<td>0,000003 aparecia como 0, e o back zerava 9,2·10⁻⁵².</td>
+<td>Arredondamento em casas fixas.</td>
+<td>Notação científica e 12 algarismos significativos.</td>
+</tr>
+<tr>
+<td>O gráfico de 1/x² com x → 2 ficava achatado.</td>
+<td>O pico perto de x = 0 dominava a escala.</td>
+<td>A escala ignora picos no meio da janela (cerca interquartil).</td>
+</tr>
+</tbody>
+</table>
+<p>O mais interessante foi o travamento: ele só apareceu porque os testes incluíam funções aleatórias. Nenhum
+exemplo escrito à mão teria encontrado aquela expressão.</p>
+<h2 id="5-desenhado-para-o-tel-o">5. Desenhado para o telão</h2>
+<p>Fizemos duas revisões com o método Impeccable (uma crítica de design e um detector automático, com dois
+avaliadores independentes). A nota da primeira foi 27 de 40 e a da segunda, 29 de 40. As mudanças principais:</p>
+<ul>
+<li><strong>A tela não pode sumir ao trocar de aba.</strong> Uma animação de cursores 3D remontava a tela toda vez, e por cerca
+  de 2 segundos não havia nada para ler. Agora ela só roda na abertura.</li>
+<li><strong>O gráfico precisa provar o número sozinho</strong>, sem depender de ver a animação: ganhou área com sinal, triângulo
+  de inclinação, assíntotas rotuladas, vértice e bico.</li>
+<li><strong>Tema claro para projeção.</strong> Um tema escuro com rosa neon some no projetor. O corpo ficou claro e o visor,
+  escuro, onde a resposta salta à vista. Todos os textos passam no contraste WCAG AA.</li>
+<li><strong>Tipo e regra como manchete</strong>, em chips grandes, em vez de uma linha pequena.</li>
+</ul>
+<h2 id="6-o-nome-e-a-homenagem">6. O nome e a homenagem</h2>
+<p>O nome "Doce Amor" vem de um jogo de que a Layza gosta, <em>Amor Doce</em>. Ela escolheu o tema e fez o front-end junto
+com o Eduardo. É também uma homenagem a ela, a única menina da nossa sala, e por isso a calculadora tem uma
+pegada mais feminina: o nome, o símbolo de coração formado pelas barras de uma soma de Riemann e as cores amora,
+framboesa e rosa. O tema fica nos detalhes, para não atrapalhar a matemática, mas está ali de propósito.</p>
+<h2 id="7-li-es">7. Lições</h2>
+<ol>
+<li><strong>Um contrato escrito antes do código</strong> deixou quatro pessoas trabalharem em paralelo e se juntarem sem conflito.</li>
+<li><strong>Teste com independência e com aleatoriedade.</strong> Conferir uma conta com outra conta diferente e jogar funções
+   aleatórias achou erros que os exemplos do próprio autor não achavam.</li>
+<li><strong>Projete para onde vai ser usado.</strong> Um telão numa sala iluminada pede tema claro, letras grandes e um gráfico
+   que explique sozinho.</li>
+<li><strong>Olhos de fora ajudam:</strong> o auditor e a revisão de design acharam problemas que ninguém do grupo via mais.</li>
+</ol>
+<h2 id="como-rodar">Como rodar</h2>
+<pre><code class="language-bash">cd backend &amp;&amp; npm install &amp;&amp; npm start          # API em http://localhost:3000
+cd frontend &amp;&amp; python -m http.server 4173       # abra http://localhost:4173
+</code></pre>
+<p>Ou baixe o instalador para Windows no <a href="https://github.com/eduardomelo-dev/doce-amor/releases/tag/v1.0.0">release v1.0.0</a>.
+O código está em <a href="https://github.com/eduardomelo-dev/doce-amor">github.com/eduardomelo-dev/doce-amor</a>, sob licença
+MIT. A documentação do código está em <a href="ARQUITETURA.md"><code>ARQUITETURA.md</code></a> e a apresentação, em
+<a href="apresentacao.html"><code>apresentacao.html</code></a>.</p></main>
+</body></html>

@@ -12,7 +12,7 @@ Engenharia de Software.
 | [`frontend/`](frontend/) | A calculadora: HTML, CSS e JavaScript puros, com testes | ✅ pronta |
 | [`backend/`](backend/) | API em Node.js + Express que faz as contas (contrato no README da pasta) | ✅ pronta |
 | [`desktop/`](desktop/) | Aplicativo desktop em Rust (Tauri) com instalador para Windows | ✅ pronto |
-| [`docs/`](docs/) | [Documentação do código](docs/ARQUITETURA.md), [artigo](docs/artigo.md) e [apresentação em HTML](docs/apresentacao.html) (setas navegam, F tela cheia) | |
+| [`docs/`](docs/) | [Documentação do código](docs/ARQUITETURA.md), [artigo em PDF](docs/artigo.pdf) ([texto](docs/artigo.md)) e [apresentação animada em HTML](docs/apresentacao.html) (setas navegam, F tela cheia, R repete a animação) | |
 
 O front usa a API quando ela está no ar e, se não estiver, calcula sozinho com as mesmas fórmulas
 (`frontend/js/math.js`). O visor mostra de onde veio a conta.
