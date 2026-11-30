@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doce Amor · Apresentação</title>
+<style>
+  :root {
+    --ameixa: #2b0f20; --visor: #3a0f2a; --visor2: #4b1838; --framboesa: #a11f53;
+    --rosa: #ff9dc2; --rosa-claro: #f1c7d9; --branco: #fff5f9; --azul: #5fb7d4; --laranja: #f2a35a; --verde: #3ecf8e;
+    --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mat: "Cambria Math", Cambria, "STIX Two Math", Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #140810; overflow: hidden; }
+  body { font-family: var(--sans); color: var(--branco); display: grid; place-items: center; }
+
+  /* o palco é sempre 1920×1080 e é reduzido para caber na janela */
+  #palco { width: 1920px; height: 1080px; position: relative; transform-origin: center; flex: none; }
+  .slide {
+    position: absolute; inset: 0; padding: 90px 120px 110px; display: none; overflow: hidden;
+    background:
+      radial-gradient(1100px 700px at 85% -10%, rgba(161, 31, 83, .5), transparent 70%),
+      radial-gradient(900px 700px at -5% 105%, rgba(75, 24, 56, .9), transparent 70%), var(--ameixa);
+  }
+  .slide.ativo { display: block; animation: entra .5s cubic-bezier(.16, 1, .3, 1); }
+  @keyframes entra { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .slide.ativo { animation: none; } }
+
+  h1 { font-size: 150px; line-height: 1; letter-spacing: -.03em; font-weight: 800; }
+  h2 { font-size: 78px; line-height: 1.05; letter-spacing: -.02em; font-weight: 800; margin-bottom: 44px; max-width: 1500px; }
+  em { font-style: normal; color: var(--rosa); }
+  p, li { font-size: 44px; line-height: 1.32; color: var(--rosa-claro); }
+  .pequeno { font-size: 34px; }
+  .sobre { font-size: 34px; font-weight: 700; color: var(--rosa); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 22px; }
+  .coluna { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; height: calc(100% - 140px); }
+  .coluna.larga-imagem { grid-template-columns: 0.8fr 1.2fr; }
+  ul { list-style: none; padding: 0; display: grid; gap: 22px; }
+  li { padding-left: 54px; position: relative; color: var(--branco); }
+  li::before { content: ""; position: absolute; left: 0; top: .5em; width: 26px; height: 26px; border-radius: 50%; background: var(--rosa); }
+  li small { display: block; font-size: 34px; color: var(--rosa-claro); }
+
+  .moldura { border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 40px 90px -20px rgba(0, 0, 0, .7), 0 0 0 4px rgba(255, 157, 194, .3); }
+  .moldura img { display: block; width: 100%; }
+  .legenda { margin-top: 18px; font-size: 30px; color: var(--rosa-claro); text-align: center; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 18px; }
+  .chip { display: inline-flex; align-items: baseline; gap: 14px; padding: 12px 30px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 157, 194, .4); font-size: 44px; font-weight: 800; color: var(--branco); }
+  .chip b { font-size: 26px; color: var(--rosa); letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+
+  .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+  .cartao { padding: 36px 40px; border-radius: 30px; background: rgba(255, 255, 255, .07); border: 3px solid rgba(255, 157, 194, .35); }
+  .cartao h3 { font-size: 54px; margin-bottom: 12px; color: var(--rosa); }
+  .cartao p { font-size: 38px; }
+  .cartao.azul h3 { color: var(--azul); } .cartao.laranja h3 { color: var(--laranja); }
+
+  .numerao { font-size: 340px; line-height: 1; font-weight: 800; color: var(--rosa); letter-spacing: -.05em; }
+  table { border-collapse: collapse; width: 100%; font-size: 34px; }
+  th, td { text-align: left; padding: 18px 22px; border-bottom: 2px solid rgba(255, 157, 194, .22); color: var(--branco); }
+  th { color: var(--rosa); font-size: 28px; letter-spacing: .05em; text-transform: uppercase; }
+  td:last-child { color: var(--rosa-claro); }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; color: var(--rosa); }
+
+  /* esquema da arquitetura */
+  .arq { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 0; margin-top: 10px; }
+  .caixa { padding: 30px 36px; border-radius: 28px; background: rgba(255, 255, 255, .07); border: 3px solid rgba(255, 157, 194, .4); font-size: 36px; color: var(--branco); }
+  .caixa h3 { font-size: 46px; color: var(--rosa); margin-bottom: 10px; }
+  .caixa small { display: block; font-size: 32px; color: var(--rosa-claro); line-height: 1.3; }
+  .seta { text-align: center; font-size: 80px; color: var(--rosa); }
+
+  .rodape { position: absolute; left: 120px; right: 120px; bottom: 36px; display: flex; justify-content: space-between; align-items: center; font-size: 26px; color: rgba(241, 199, 217, .75); }
+  .rodape img { width: 44px; height: 44px; border-radius: 11px; vertical-align: middle; margin-right: 14px; }
+  #barra { position: fixed; left: 0; bottom: 0; height: 6px; background: var(--rosa); transition: width .3s; }
+  #dica { position: fixed; right: 18px; top: 14px; font-size: 14px; color: rgba(241, 199, 217, .55); font-family: var(--sans); }
+
+  .titulo-slide { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+  .titulo-slide img.logo { width: 190px; height: 190px; border-radius: 44px; margin-bottom: 50px; box-shadow: 0 30px 80px -20px rgba(255, 157, 194, .45); }
+  .titulo-slide p { margin-top: 36px; font-size: 52px; }
+  .coracoes span { position: absolute; color: var(--rosa); opacity: .25; animation: sobe linear infinite; }
+  @keyframes sobe { from { transform: translateY(0); } to { transform: translateY(-1300px); } }
+  @media (prefers-reduced-motion: reduce) { .coracoes span { animation: none; } }
+
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { overflow: visible; background: none; display: block; height: auto; }
+    #palco { transform: none !important; width: 1920px; height: auto; }
+    .slide { display: block !important; position: relative; height: 1080px; break-after: page; animation: none; }
+    #barra, #dica { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="palco">
+
+  <section class="slide">
+    <div class="coracoes" aria-hidden="true"></div>
+    <div class="titulo-slide">
+      <img class="logo" src="img/icone.png" alt="Símbolo do Doce Amor: um coração preenchido pelas barras de uma soma de Riemann">
+      <h1>Doce <em>Amor</em></h1>
+      <p>Uma calculadora de Cálculo que diz o <em>tipo</em> da função<br>e mostra por que a resposta está certa</p>
+      <p class="pequeno" style="margin-top:60px">Engenharia de Software · 1º período · Eduardo, Layza, Toin e André</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">O problema</div>
+    <h2>Calculadora que só dá o <em>número</em> não convence</h2>
+    <ul>
+      <li>A professora quer ver <em>por que</em> a derivada vale 2,2232</li>
+      <li>De onde sai a primitiva</li>
+      <li>O que quer dizer "o limite não existe"</li>
+    </ul>
+    <p style="margin-top:60px">Nossa meta: cada cálculo mostra a regra, os valores, o resultado e um <em>gráfico que prova a resposta</em>, numa tela só, projetada no telão.</p>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">A ideia</div>
+    <h2>Digita a função. Ela diz o <em>tipo</em> e a resposta.</h2>
+    <div class="coluna larga-imagem">
+      <div>
+        <div class="chips" style="margin-bottom:34px"><span class="chip"><b>Tipo</b> Quadrática</span></div>
+        <ul>
+          <li>Escreve como na lousa<small>2x(x + 1), sen(2x), ln|x|, √x</small></li>
+          <li>Acha vértice, bico e assíntotas</li>
+          <li>Passo a passo e gráfico</li>
+        </ul>
+      </div>
+      <div><div class="moldura"><img src="img/tipos-funcoes.png" alt="Aba Funções: x² − 4x + 3 identificada como quadrática, com o vértice no gráfico"></div><div class="legenda">x² − 4x + 3: quadrática, vértice (2; −1)</div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">Quatro abas, a mesma entrada</div>
+    <h2>Função, limite, derivada e integral</h2>
+    <table>
+      <tr><th>Aba</th><th>A calculadora diz</th><th>O gráfico prova</th></tr>
+      <tr><td><b>Funções</b></td><td>o tipo, o vértice ou bico</td><td>curva, ponto e assíntotas</td></tr>
+      <tr><td><b>Limites</b></td><td>o caso: contínuo, removível, não existe</td><td>o buraco e os dois lados</td></tr>
+      <tr><td><b>Derivadas</b></td><td>a regra: produto, quociente, cadeia…</td><td>reta tangente e triângulo Δx, Δy</td></tr>
+      <tr><td><b>Integrais</b></td><td>a primitiva (conferida derivando)</td><td>área azul (+) e laranja (−)</td></tr>
+    </table>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">Derivadas · Limites · Integrais</div>
+    <h2>O gráfico <em>explica</em> o resultado</h2>
+    <div class="grade3">
+      <div><div class="moldura"><img src="img/telao-derivadas.png" alt="Derivada de x² sen x com a reta tangente e o triângulo de inclinação"></div><div class="legenda">Derivada: regra do produto e tangente</div></div>
+      <div><div class="moldura"><img src="img/imp3-limites.png" alt="Limite de sen x sobre x em zero: o buraco e os valores dos dois lados"></div><div class="legenda">Limite: o buraco e os dois lados</div></div>
+      <div><div class="moldura"><img src="img/telao-integrais.png" alt="Integral de 3x² − 2x + 1 com a área sob a curva"></div><div class="legenda">Integral: primitiva e área</div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">Como foi feito</div>
+    <h2>Front em JS puro, back em Node, app em <em>Rust</em></h2>
+    <div class="arq">
+      <div class="caixa"><h3>Navegador · frontend/</h3>
+        <small>HTML, CSS e JavaScript puro</small><small>gráfico desenhado à mão em canvas</small><small>math.js lê a função digitada</small></div>
+      <div class="seta">⇄</div>
+      <div class="caixa"><h3>Servidor · backend/</h3>
+        <small>Node.js + Express</small><small>uma rota por módulo</small><small>contas iguais às do front</small></div>
+    </div>
+    <div class="caixa" style="margin-top:40px"><h3>App desktop · desktop/</h3><small>Rust + Tauri 2 abrem uma janela WebView2 com o mesmo front, sem internet</small></div>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">A equipe</div>
+    <h2>Quatro pessoas, um <em>contrato</em> de API</h2>
+    <div class="grade3">
+      <div class="cartao"><h3>Eduardo e Layza</h3><p>Front-end, tema e nome. O Eduardo também escreveu o contrato da API.</p></div>
+      <div class="cartao azul"><h3>Toin</h3><p>Base do back, funções, limites, validação e testes (pull request nº 1).</p></div>
+      <div class="cartao laranja"><h3>André</h3><p>Derivadas e integrais no back.</p></div>
+    </div>
+    <p style="margin-top:56px">O contrato, escrito antes do código, deixou os dois lados trabalharem <em>em paralelo</em>. Na junção, os 45 testes passaram de primeira.</p>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">Testes</div>
+    <div class="coluna" style="grid-template-columns:0.9fr 1.1fr">
+      <div><div class="numerao">348</div><h2 style="margin:0">testes passando</h2></div>
+      <ul>
+        <li>282 no front e 66 no back</li>
+        <li>Mais de 560 casos extremos<small>±1000, 0,000000001, −0, colado no polo</small></li>
+        <li>Conferidos contra <em>outras</em> contas<small>Richardson e Gauss-Legendre</small></li>
+        <li>Lista de exercícios com gabarito<small>83 exercícios de Cálculo I</small></li>
+        <li>400 funções aleatórias</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">O que os testes acharam</div>
+    <h2>Erros reais, todos <em>corrigidos</em></h2>
+    <table>
+      <tr><th>Erro</th><th>Correção</th></tr>
+      <tr><td>Derivada do quociente dava infinito em x = −2,0001</td><td>passo menor perto do polo</td></tr>
+      <tr><td>∫cos(x) de 0 a 1000 "conferia" −3,28 (o certo: 0,83)</td><td>fatias proporcionais ao intervalo</td></tr>
+      <tr><td>"x² − 1,56" no limite com a = 1,25</td><td>números escritos por inteiro</td></tr>
+      <tr><td>Travava com ((x·x)/(x+x))^((x+x)·x)</td><td>proteção no <code>simplify</code> do math.js</td></tr>
+      <tr><td>1/x² com x → 2: gráfico achatado pelo pico em 0</td><td>escala ignora picos no meio da janela</td></tr>
+    </table>
+    <p class="pequeno" style="margin-top:40px">O travamento só apareceu graças às funções aleatórias.</p>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">Olhos de fora</div>
+    <h2>Design para o <em>telão</em></h2>
+    <div class="coluna">
+      <ul>
+        <li>A tela não some mais ao trocar de aba</li>
+        <li>Tema claro, visor escuro, contraste AA</li>
+        <li>Tipo e regra como chips grandes</li>
+        <li>Modo telão: tecla <em>F</em></li>
+      </ul>
+      <div>
+        <div class="cartao"><h3>Revisão Impeccable</h3><p>duas rodadas, notas 27 e 29 de 40, com um avaliador de design e um detector automático.</p></div>
+        <div class="cartao azul" style="margin-top:30px"><h3>Auditor de Cálculo</h3><p>um agente-professor que confere as fórmulas e testa o sistema.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="sobre">Aplicativo para Windows</div>
+    <h2>Virou programa em <em>Rust</em>: 1,5 MB</h2>
+    <div class="coluna larga-imagem">
+      <div>
+        <ul>
+          <li>Tauri 2 + WebView2</li>
+          <li>Instalador sem pedir administrador</li>
+          <li>Funciona <em>sem internet</em></li>
+          <li>Publicado no GitHub Releases<small>v1.0.0 · NSIS e MSI</small></li>
+        </ul>
+      </div>
+      <div><div class="moldura"><img src="img/app-desktop.png" alt="O Doce Amor numa janela de aplicativo do Windows"></div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="coracoes" aria-hidden="true"></div>
+    <div class="titulo-slide">
+      <div class="sobre">O nome</div>
+      <h2 style="font-size:96px;max-width:1500px">Uma homenagem à <em>Layza</em></h2>
+      <p style="max-width:1450px">O nome vem de um jogo de que a Layza gosta, <em>Amor Doce</em>. Ela escolheu o tema e fez o front-end com a gente. É a única menina da nossa sala, e por isso a calculadora tem uma pegada mais feminina: o coração, as cores amora e framboesa.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="titulo-slide">
+      <h1 style="font-size:130px">Código <em>aberto</em></h1>
+      <p>github.com/eduardomelo-dev/<em>doce-amor</em></p>
+      <p class="pequeno">Licença MIT · baixe o app em Releases · documentação em docs/ARQUITETURA.md</p>
+      <p style="margin-top:80px;font-size:60px;font-weight:800;color:var(--branco)">Obrigado!</p>
+    </div>
+  </section>
+
+  <div class="rodape" id="rodape"><span><img src="img/icone.png" alt="">Doce Amor · calculadora de Cálculo</span><span id="contagem"></span></div>
+</div>
+<div id="barra"></div>
+<div id="dica">← → navegar · F tela cheia · Home / End</div>
+
+<script>
+  // Palco fixo de 1920×1080, reduzido para caber; navegação por teclado, clique e toque.
+  const palco = document.getElementById("palco");
+  const slides = [...document.querySelectorAll(".slide")];
+  let atual = 0;
+
+  function ajustar() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    palco.style.transform = `scale(${k})`;
+    palco.style.margin = `${-(1080 * (1 - k)) / 2}px ${-(1920 * (1 - k)) / 2}px`;
+  }
+  function ir(n) {
+    atual = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle("ativo", i === atual));
+    document.getElementById("contagem").textContent = `${atual + 1} / ${slides.length}`;
+    document.getElementById("barra").style.width = `${((atual + 1) / slides.length) * 100}%`;
+    document.getElementById("rodape").style.display = atual === 0 || atual === slides.length - 1 ? "none" : "flex";
+    try { history.replaceState(null, "", `#${atual + 1}`); } catch { /* sem histórico: segue */ }
+  }
+  // corações que sobem nos slides de abertura e de homenagem
+  document.querySelectorAll(".coracoes").forEach((c) => {
+    for (let i = 0; i < 18; i += 1) {
+      const s = document.createElement("span");
+      s.textContent = "♥";
+      s.style.cssText = `left:${Math.random() * 1800}px;top:${900 + Math.random() * 400}px;font-size:${30 + Math.random() * 60}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 12}s`;
+      c.appendChild(s);
+    }
+  });
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); ir(atual + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); ir(atual - 1); }
+    else if (e.key === "Home") ir(0);
+    else if (e.key === "End") ir(slides.length - 1);
+    else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  });
+  addEventListener("click", (e) => ir(atual + (e.clientX < innerWidth / 3 ? -1 : 1)));
+  let toqueX = 0;
+  addEventListener("touchstart", (e) => { toqueX = e.touches[0].clientX; }, { passive: true });
+  addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - toqueX; if (Math.abs(d) > 50) ir(atual + (d < 0 ? 1 : -1)); });
+  addEventListener("resize", ajustar);
+  ajustar();
+  ir(Math.max(0, (Number(location.hash.slice(1)) || 1) - 1));
+</script>
+</body>
+</html>
